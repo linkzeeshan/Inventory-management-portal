@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "InventoryManagement.API": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:50667;http://localhost:50668"
+    }
+  }
+}
