@@ -1,0 +1,139 @@
+<div class="roles-list-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Roles</h1>
+      <p class="subtitle">Manage system roles and permissions</p>
+    </div>
+    <div class="header-actions">
+      <button pButton 
+              label="New Role" 
+              icon="pi pi-plus" 
+              class="p-button-primary"
+              (click)="createNew()">
+      </button>
+    </div>
+  </div>
+
+  <!-- Roles Table -->
+  <p-table [value]="roles"
+           [loading]="loading"
+           styleClass="p-datatable-striped"
+           responsiveLayout="scroll">
+    
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="name">
+          Role Name
+          <p-sortIcon field="name"></p-sortIcon>
+        </th>
+        <th pSortableColumn="userCount">
+          User Count
+          <p-sortIcon field="userCount"></p-sortIcon>
+        </th>
+        <th pSortableColumn="createdOn">
+          Created On
+          <p-sortIcon field="createdOn"></p-sortIcon>
+        </th>
+        <th style="width: 200px">Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-role>
+      <tr>
+        <td>
+          <strong>{{ role.name }}</strong>
+        </td>
+        <td>
+          <span class="user-count-badge">
+            <i class="pi pi-users"></i>
+            {{ role.userCount || 0 }}
+          </span>
+        </td>
+        <td>
+          {{ role.createdOn | date:'mediumDate' }}
+        </td>
+        <td>
+          <div class="action-buttons">
+            <button pButton 
+                    icon="pi pi-eye" 
+                    class="p-button-text p-button-sm"
+                    pTooltip="View Users"
+                    (click)="viewRoleUsers(role)"
+                    *ngIf="role.userCount && role.userCount > 0">
+            </button>
+            <button pButton 
+                    icon="pi pi-pencil" 
+                    class="p-button-text p-button-sm p-button-info"
+                    pTooltip="Edit Role"
+                    (click)="editRole(role)">
+            </button>
+            <button pButton 
+                    icon="pi pi-trash" 
+                    class="p-button-text p-button-sm p-button-danger"
+                    pTooltip="Delete Role"
+                    (click)="deleteRole(role)">
+            </button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="4" class="empty-state">
+          <i class="pi pi-shield" style="font-size: 3rem; color: #9ca3af;"></i>
+          <p>No roles found</p>
+          <button pButton 
+                  label="Create First Role" 
+                  icon="pi pi-plus"
+                  (click)="createNew()">
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Create/Edit Role Dialog -->
+<p-dialog [(visible)]="showDialog"
+          [header]="selectedRole ? 'Edit Role' : 'New Role'"
+          [modal]="true"
+          [style]="{width: '500px'}"
+          [draggable]="false"
+          [resizable]="false">
+  
+  <div class="role-dialog-content">
+    <div class="form-field">
+      <label for="roleName">Role Name <span class="required">*</span></label>
+      <input id="roleName"
+             type="text"
+             pInputText
+             [(ngModel)]="roleForm.name"
+             placeholder="Enter role name"
+             class="w-full"
+             autofocus>
+      <small class="hint">Enter a descriptive name for this role (e.g., Admin, Manager, Viewer)</small>
+    </div>
+
+    <div class="info-box" *ngIf="selectedRole && selectedRole.userCount && selectedRole.userCount > 0">
+      <i class="pi pi-info-circle"></i>
+      <span>This role is currently assigned to {{ selectedRole.userCount }} user(s)</span>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton 
+            label="Cancel" 
+            icon="pi pi-times" 
+            class="p-button-text"
+            (click)="closeDialog()">
+    </button>
+    <button pButton 
+            [label]="selectedRole ? 'Update Role' : 'Create Role'" 
+            icon="pi pi-check" 
+            class="p-button-primary"
+            (click)="saveRole()">
+    </button>
+  </ng-template>
+</p-dialog>

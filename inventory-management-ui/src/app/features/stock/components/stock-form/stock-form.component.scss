@@ -1,0 +1,410 @@
+.stock-form-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  background: var(--surface-ground);
+  min-height: 100vh;
+
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
+}
+
+// Modern Header with Icon
+.page-header {
+  margin-bottom: 2rem;
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+
+    .header-icon {
+      width: 64px;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+
+      i {
+        font-size: 2rem;
+        color: white;
+      }
+    }
+
+    .header-text {
+      flex: 1;
+
+      h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: white;
+        margin: 0 0 0.5rem;
+        letter-spacing: -0.5px;
+      }
+
+      .header-description {
+        color: rgba(255, 255, 255, 0.9);
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 400;
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    margin-bottom: 1.5rem;
+
+    .header-content {
+      padding: 1.5rem;
+      gap: 1rem;
+
+      .header-icon {
+        width: 48px;
+        height: 48px;
+
+        i {
+          font-size: 1.5rem;
+        }
+      }
+
+      .header-text h1 {
+        font-size: 1.5rem;
+      }
+    }
+  }
+}
+
+// Modern Card-Based Form Sections
+.stock-form {
+  .form-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .form-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    transition: all 0.3s ease;
+
+    &:hover {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-bottom: 1px solid #dee2e6;
+
+      .card-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+
+        i {
+          font-size: 1.1rem;
+          color: white;
+        }
+      }
+
+      h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0;
+        letter-spacing: -0.3px;
+      }
+    }
+
+    .card-body {
+      padding: 2rem 1.5rem;
+    }
+  }
+
+  // Form Grid Layout
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      &.full-width {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 0.9rem;
+        letter-spacing: 0.2px;
+
+        .required {
+          color: #e53e3e;
+          margin-left: 3px;
+          font-weight: 700;
+        }
+      }
+
+      input,
+      textarea,
+      ::ng-deep .p-inputtext,
+      ::ng-deep .p-dropdown,
+      ::ng-deep .p-calendar,
+      ::ng-deep .p-inputnumber {
+        width: 100%;
+        border-radius: 8px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.2s ease;
+
+        &:hover {
+          border-color: #cbd5e0;
+        }
+
+        &:focus {
+          border-color: #667eea;
+          box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+      }
+
+      ::ng-deep .p-inputnumber-input {
+        width: 100%;
+        border-radius: 8px;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 80px;
+        font-family: inherit;
+      }
+
+      small {
+        font-size: 0.85rem;
+
+        &.p-error {
+          color: #e53e3e;
+          font-weight: 500;
+          margin-top: 0.25rem;
+        }
+
+        &.field-hint {
+          color: #718096;
+          font-style: italic;
+        }
+      }
+
+      // Computed Field Styling
+      &.computed-field {
+        .computed-value {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          padding: 1rem 1.25rem;
+          background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+          border: 2px solid #e2e8f0;
+          border-radius: 10px;
+          color: #4a5568;
+          font-size: 0.95rem;
+          font-weight: 500;
+
+          i {
+            color: #667eea;
+            font-size: 1.2rem;
+          }
+
+          span {
+            flex: 1;
+          }
+
+          &.total {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+
+            .amount {
+              font-size: 1.5rem;
+              font-weight: 700;
+              color: white;
+              letter-spacing: -0.5px;
+            }
+
+            i {
+              font-size: 1.5rem;
+              color: white;
+            }
+
+            span {
+              color: white;
+            }
+          }
+        }
+
+        &.highlight {
+          .computed-value {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6f0ff 100%);
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+          }
+        }
+      }
+    }
+  }
+
+  // Modern Form Actions
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    position: sticky;
+    bottom: 1rem;
+    z-index: 10;
+
+    @media (max-width: 768px) {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      border-radius: 0;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+      padding: 1rem;
+
+      button {
+        flex: 1;
+      }
+    }
+
+    button {
+      min-width: 140px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+
+      &.p-button-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+
+        &:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        &:active:not(:disabled) {
+          transform: translateY(0);
+        }
+      }
+
+      &.p-button-outlined {
+        border: 2px solid #e2e8f0;
+        color: #4a5568;
+
+        &:hover {
+          background: #f7fafc;
+          border-color: #cbd5e0;
+        }
+      }
+
+      @media (max-width: 768px) {
+        font-size: 0.95rem;
+        padding: 0.65rem 1.25rem;
+      }
+    }
+  }
+}
+
+// Validation States
+::ng-deep {
+  .p-invalid {
+    border-color: #e53e3e !important;
+
+    &.p-inputtext:enabled:focus,
+    &.p-dropdown:not(.p-disabled).p-focus,
+    &.p-calendar:not(.p-calendar-disabled).p-focus .p-inputtext {
+      border-color: #e53e3e !important;
+      box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1) !important;
+    }
+  }
+
+  .p-inputnumber.p-invalid {
+    .p-inputnumber-input {
+      border-color: #e53e3e !important;
+
+      &:enabled:focus {
+        border-color: #e53e3e !important;
+        box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1) !important;
+      }
+    }
+  }
+
+  // Dropdown styling
+  .p-dropdown {
+    .p-dropdown-trigger {
+      color: #667eea;
+    }
+  }
+
+  // Calendar styling
+  .p-calendar {
+    .p-datepicker-trigger {
+      color: #667eea;
+    }
+  }
+}
+
+// Loading state
+::ng-deep {
+  .p-button {
+    &[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    &.p-button-loading {
+      .p-button-icon {
+        animation: spin 1s linear infinite;
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

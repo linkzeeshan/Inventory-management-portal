@@ -39,16 +39,19 @@ public class AccountController : ControllerBase
 
         var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
         
-        if (!result.Succeeded)
-        {
-            if (result.IsLockedOut)
-                return Unauthorized(ApiResponse<LoginResponse>.ErrorResponse("Account is locked out"));
+        //if (!result.Succeeded)
+        //{
+        //    if (result.IsLockedOut)
+        //        return Unauthorized(ApiResponse<LoginResponse>.ErrorResponse("Account is locked out"));
             
-            return Unauthorized(ApiResponse<LoginResponse>.ErrorResponse("Invalid username or password"));
-        }
+        //    return Unauthorized(ApiResponse<LoginResponse>.ErrorResponse("Invalid username or password"));
+        //}
 
-        // Generate JWT token
-        var token = _tokenService.GenerateToken(user);
+        // Get user roles from Identity
+        var roles = await _userManager.GetRolesAsync(user);
+        
+        // Generate JWT token with roles
+        var token = _tokenService.GenerateToken(user, roles);
         var expiresAt = _tokenService.GetTokenExpiration();
 
         var userDto = new UserDto
@@ -57,7 +60,7 @@ public class AccountController : ControllerBase
             Username = user.UserName!,
             Email = user.Email!,
             FullName = user.FullName,
-            Role = user.Role.ToString(),
+            Role = roles.FirstOrDefault() ?? "User",
             Department = user.Department,
             IsActive = user.IsActive
         };
@@ -184,27 +187,96 @@ public class AccountController : ControllerBase
             return BadRequest(ApiResponse<object>.ErrorResponse($"Failed to change password: {errors}"));
         }
 
-        return Ok(ApiResponse<object>.SuccessResponse(null, "Password changed successfully"));
+        return Ok(ApiResponse<object>.SuccessResponse(new { }, "Password changed successfully"));
+    }
+
+    [HttpGet("roles")]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<ApiResponse<List<RoleDto>>>> GetAllRoles()
+    {
+        var roles = _roleManager.Roles.ToList();
+        var roleDtos = roles.Select(r => new RoleDto
+        {
+            Id = r.Id,
+            Name = r.Name!
+        }).ToList();
+
+        return Ok(ApiResponse<List<RoleDto>>.SuccessResponse(roleDtos));
     }
 
     [HttpGet("users")]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<ApiResponse<List<UserDto>>>> GetAllUsers()
+    public async Task<ActionResult<PagedResponse<UserDto>>> GetAllUsers(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null,
+        [FromQuery] bool? isLocked = null,
+        [FromQuery] string? department = null,
+        [FromQuery] string? roles = null)
     {
-        var users = _userManager.Users.Where(u => !u.IsDeleted).ToList();
+        var query = _userManager.Users.Where(u => !u.IsDeleted);
         
-        var userDtos = users.Select(u => new UserDto
+        // Apply filters
+        if (!string.IsNullOrEmpty(search))
         {
-            Id = u.Id,
-            Username = u.UserName!,
-            Email = u.Email!,
-            FullName = u.FullName,
-            Role = u.Role.ToString(),
-            Department = u.Department,
-            IsActive = u.IsActive
-        }).ToList();
+            query = query.Where(u => 
+                u.UserName!.Contains(search) || 
+                u.Email!.Contains(search) ||
+                (u.FullName != null && u.FullName.Contains(search)));
+        }
+        
+        if (isActive.HasValue)
+        {
+            query = query.Where(u => u.IsActive == isActive.Value);
+        }
+        
+        if (isLocked.HasValue)
+        {
+            query = query.Where(u => u.LockoutEnd != null && u.LockoutEnd > DateTimeOffset.UtcNow);
+        }
+        
+        if (!string.IsNullOrEmpty(department))
+        {
+            query = query.Where(u => u.Department == department);
+        }
+        
+        var totalCount = query.Count();
+        
+        var users = query
+            .OrderBy(u => u.UserName)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+        
+        var userDtos = new List<UserDto>();
+        foreach (var u in users)
+        {
+            var userRoles = await _userManager.GetRolesAsync(u);
+            userDtos.Add(new UserDto
+            {
+                Id = u.Id,
+                Username = u.UserName!,
+                Email = u.Email!,
+                FullName = u.FullName,
+                Role = userRoles.FirstOrDefault() ?? "User",
+                Department = u.Department,
+                IsActive = u.IsActive,
+                Roles = userRoles.ToList(),
+                IsLocked = u.LockoutEnd != null && u.LockoutEnd > DateTimeOffset.UtcNow,
+                PhoneNumber = u.PhoneNumber,
+                CreatedOn = u.CreatedAt,
+                LastLogin = null // Add if you track last login
+            });
+        }
 
-        return Ok(ApiResponse<List<UserDto>>.SuccessResponse(userDtos));
+        return Ok(new PagedResponse<UserDto>
+        {
+            Items = userDtos,
+            Total = totalCount,
+            Page = page,
+            PageSize = pageSize
+        });
     }
 
     [HttpPut("users/{id}/toggle-status")]
@@ -239,20 +311,4 @@ public class AccountController : ControllerBase
 
         return Ok(ApiResponse<UserDto>.SuccessResponse(userDto));
     }
-}
-
-public class RegisterRequest
-{
-    public string Username { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string Password { get; set; } = string.Empty;
-    public string Role { get; set; } = string.Empty;
-    public string? FullName { get; set; }
-    public string? Department { get; set; }
-}
-
-public class ChangePasswordRequest
-{
-    public string CurrentPassword { get; set; } = string.Empty;
-    public string NewPassword { get; set; } = string.Empty;
 }

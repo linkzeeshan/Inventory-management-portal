@@ -1,0 +1,80 @@
+.lookup-crud-container {
+  padding: 1.5rem;
+  background: var(--surface-ground);
+  min-height: 100vh;
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+    h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #2d3748;
+    }
+  }
+
+  .search-bar {
+    margin-bottom: 1.5rem;
+    
+    .p-input-icon-left {
+      width: 100%;
+      max-width: 400px;
+
+      input {
+        width: 100%;
+      }
+    }
+  }
+}
+
+.dialog-content {
+  padding: 1rem 0;
+
+  .lookup-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      label {
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 0.95rem;
+
+        .required {
+          color: #ef4444;
+          margin-left: 0.25rem;
+        }
+      }
+
+      ::ng-deep {
+        .p-inputtext,
+        .p-inputnumber,
+        .p-dropdown,
+        .p-inputtextarea {
+          width: 100%;
+        }
+
+        .p-inputnumber input {
+          width: 100%;
+        }
+      }
+    }
+  }
+}
+
+.w-full {
+  width: 100%;
+}

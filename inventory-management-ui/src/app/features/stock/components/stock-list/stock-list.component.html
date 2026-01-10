@@ -1,0 +1,118 @@
+<div class="stock-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1>
+        <i class="pi pi-box"></i>
+        Stock Management
+      </h1>
+      <p>Track inventory levels and stock movements</p>
+    </div>
+    <div class="header-actions">
+      <button 
+        pButton 
+        label="In-Hand Only" 
+        icon="pi pi-filter" 
+        (click)="filterInHandOnly()"
+        class="p-button-outlined"
+      ></button>
+      <button 
+        pButton 
+        label="New Stock Lot" 
+        icon="pi pi-plus"
+        (click)="createNewLot()"
+        class="p-button-primary"
+      ></button>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <app-filter-bar
+    placeholder="Search by lot number, booking, item..."
+    (searchChange)="onSearch($event)"
+    (filterChange)="onFilterChange($event)"
+  >
+    <div filters class="filter-controls">
+      <p-dropdown
+        [options]="godownOptions"
+        placeholder="Filter by Godown"
+        [showClear]="true"
+        styleClass="filter-dropdown"
+      ></p-dropdown>
+    </div>
+  </app-filter-bar>
+
+  <!-- Stock Table -->
+  <app-board-table
+    [data]="(stockLots$ | async) || []"
+    [columns]="columns"
+    [actions]="actions"
+    [totalRecords]="totalRecords"
+    [loading]="(loading$ | async) || false"
+    [rows]="10"
+    [rowsPerPageOptions]="[10, 25, 50, 100]"
+    [selectionMode]="null"
+    [lazy]="true"
+    (pageChange)="onPageChange($event)"
+    (sortChange)="onPageChange($event)"
+    (rowSelect)="viewLot($event)"
+  ></app-board-table>
+
+  <!-- Details Drawer -->
+  <app-details-drawer
+    [visible]="(drawerOpen$ | async) || false"
+    [title]="(selectedLot$ | async)?.lotNo || 'Stock Lot Details'"
+    [tabs]="[
+      { label: 'Details', icon: 'pi pi-info-circle' },
+      { label: 'Movements', icon: 'pi pi-history' },
+      { label: 'Activity', icon: 'pi pi-clock' }
+    ]"
+    (close)="closeDrawer()"
+  >
+    <div headerActions *ngIf="selectedLot$ | async as lot">
+      <button 
+        pButton 
+        label="Edit"
+        icon="pi pi-pencil" 
+        class="p-button-secondary p-button-outlined"
+        (click)="editLot(lot)"
+      ></button>
+      <button 
+        pButton 
+        label="Create DO"
+        icon="pi pi-truck" 
+        class="p-button-success"
+        (click)="createDeliveryOrder(lot)"
+        [disabled]="!lot.inHandQuantity"
+      ></button>
+    </div>
+
+    <div tab-details>
+      <app-stock-detail [stockLot]="selectedLot$ | async"></app-stock-detail>
+    </div>
+
+    <div tab-movements>
+      <app-stock-movements 
+        [movements]="(movements$ | async) || []"
+        [loading]="false"
+      ></app-stock-movements>
+    </div>
+
+    <div tab-activity>
+      <app-stock-activity 
+        [activities]="(activities$ | async) || []"
+        [loading]="false"
+      ></app-stock-activity>
+    </div>
+
+    <div footer>
+      <button 
+        pButton 
+        label="Close" 
+        icon="pi pi-times" 
+        (click)="closeDrawer()"
+        [text]="true"
+      ></button>
+    </div>
+  </app-details-drawer>
+</div>

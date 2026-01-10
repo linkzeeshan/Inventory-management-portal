@@ -1,0 +1,12 @@
+<div class="invoice-charges">
+  <h3>Charges Breakdown</h3>
+  <div class="charges-list" *ngIf="charges && charges.length > 0">
+    <div class="charge-item" *ngFor="let charge of charges">
+      <span class="charge-name">{{ charge.name }}</span>
+      <span class="charge-amount">{{ charge.amount | currencyFormat }}</span>
+    </div>
+  </div>
+  <div class="empty-state" *ngIf="!charges || charges.length === 0">
+    <p>No charges available</p>
+  </div>
+</div>

@@ -1,0 +1,153 @@
+// Design System Variables
+// Following monday.com design principles
+
+// Spacing Scale (4px base unit)
+$spacing-1: 4px;
+$spacing-2: 8px;
+$spacing-3: 12px;
+$spacing-4: 16px;
+$spacing-5: 20px;
+$spacing-6: 24px;
+$spacing-8: 32px;
+$spacing-10: 40px;
+$spacing-12: 48px;
+$spacing-16: 64px;
+
+// Typography Scale
+$font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-family-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+
+$font-size-xs: 12px;
+$font-size-sm: 14px;
+$font-size-base: 16px;
+$font-size-lg: 18px;
+$font-size-xl: 20px;
+$font-size-2xl: 24px;
+$font-size-3xl: 30px;
+$font-size-4xl: 36px;
+
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+$line-height-tight: 1.25;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.75;
+
+// Color Palette (monday.com inspired)
+$color-primary: #0073ea;
+$color-primary-hover: #0060b9;
+$color-primary-light: #cce5ff;
+
+$color-success: #00c875;
+$color-success-hover: #00a461;
+$color-success-light: #d3f4e5;
+
+$color-warning: #fdab3d;
+$color-warning-hover: #e99729;
+$color-warning-light: #fff4e6;
+
+$color-danger: #e44258;
+$color-danger-hover: #d02e44;
+$color-danger-light: #ffe6ea;
+
+$color-info: #579bfc;
+$color-info-hover: #3d85e8;
+$color-info-light: #e3f0ff;
+
+// Neutral Colors
+$color-gray-50: #f8f9fa;
+$color-gray-100: #f1f3f5;
+$color-gray-200: #e9ecef;
+$color-gray-300: #dee2e6;
+$color-gray-400: #ced4da;
+$color-gray-500: #adb5bd;
+$color-gray-600: #6c757d;
+$color-gray-700: #495057;
+$color-gray-800: #343a40;
+$color-gray-900: #212529;
+
+$color-white: #ffffff;
+$color-black: #000000;
+
+// Text Colors
+$text-primary: $color-gray-900;
+$text-secondary: $color-gray-600;
+$text-muted: $color-gray-500;
+$text-disabled: $color-gray-400;
+
+// Background Colors
+$bg-primary: $color-white;
+$bg-secondary: $color-gray-50;
+$bg-tertiary: $color-gray-100;
+$bg-hover: $color-gray-100;
+$bg-selected: $color-primary-light;
+
+// Border Colors
+$border-color: $color-gray-300;
+$border-color-light: $color-gray-200;
+$border-color-dark: $color-gray-400;
+
+// Border Radius
+$border-radius-sm: 4px;
+$border-radius-base: 8px;
+$border-radius-lg: 12px;
+$border-radius-xl: 16px;
+$border-radius-full: 9999px;
+
+// Shadows
+$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+$shadow-base: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+$shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+// Z-index Scale
+$z-dropdown: 1000;
+$z-sticky: 1020;
+$z-fixed: 1030;
+$z-modal-backdrop: 1040;
+$z-modal: 1050;
+$z-popover: 1060;
+$z-tooltip: 1070;
+
+// Breakpoints
+$breakpoint-xs: 0;
+$breakpoint-sm: 576px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 992px;
+$breakpoint-xl: 1200px;
+$breakpoint-xxl: 1400px;
+
+// Container Max Widths
+$container-sm: 540px;
+$container-md: 720px;
+$container-lg: 960px;
+$container-xl: 1140px;
+$container-xxl: 1320px;
+
+// Transitions
+$transition-fast: 150ms ease-in-out;
+$transition-base: 200ms ease-in-out;
+$transition-slow: 300ms ease-in-out;
+
+// Layout
+$sidebar-width: 240px;
+$sidebar-collapsed-width: 64px;
+$topbar-height: 64px;
+$content-max-width: 1440px;
+
+// Status Colors (for badges/tags)
+$status-colors: (
+  'pending': $color-warning,
+  'in-progress': $color-info,
+  'completed': $color-success,
+  'cancelled': $color-gray-500,
+  'failed': $color-danger,
+  'active': $color-success,
+  'inactive': $color-gray-500,
+  'paid': $color-success,
+  'unpaid': $color-danger,
+  'partial': $color-warning,
+);

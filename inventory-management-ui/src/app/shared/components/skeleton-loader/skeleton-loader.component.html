@@ -1,0 +1,23 @@
+<div class="skeleton-loader" [ngSwitch]="type">
+  <!-- Table Skeleton -->
+  <div *ngSwitchCase="'table'" class="skeleton-table">
+    <div *ngFor="let row of rowArray" class="skeleton-row">
+      <p-skeleton width="100%" height="2rem"></p-skeleton>
+    </div>
+  </div>
+
+  <!-- Card Skeleton -->
+  <div *ngSwitchCase="'card'" class="skeleton-cards">
+    <div *ngFor="let card of rowArray" class="skeleton-card">
+      <p-skeleton width="100%" height="8rem" borderRadius="8px"></p-skeleton>
+    </div>
+  </div>
+
+  <!-- Form Skeleton -->
+  <div *ngSwitchCase="'form'" class="skeleton-form">
+    <div *ngFor="let field of rowArray" class="skeleton-field">
+      <p-skeleton width="30%" height="1rem" class="skeleton-label"></p-skeleton>
+      <p-skeleton width="100%" height="2.5rem"></p-skeleton>
+    </div>
+  </div>
+</div>

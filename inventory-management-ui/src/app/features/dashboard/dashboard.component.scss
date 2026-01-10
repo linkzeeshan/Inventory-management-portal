@@ -1,0 +1,328 @@
+@import 'styles/variables';
+@import 'styles/mixins';
+
+.dashboard-container {
+  padding: 0;
+  min-height: calc(100vh - #{$topbar-height});
+}
+
+// Welcome Header (monday.com style)
+.dashboard-welcome {
+  @include flex-between;
+  padding: $spacing-8 $spacing-6;
+  background: linear-gradient(135deg, #0073ea 0%, #005bb5 100%);
+  color: white;
+  margin-bottom: $spacing-6;
+
+  @include respond-to('xs') {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $spacing-4;
+    padding: $spacing-6 $spacing-4;
+  }
+
+  .welcome-text {
+    h1 {
+      margin: 0 0 $spacing-2 0;
+      font-size: $font-size-3xl;
+      font-weight: $font-weight-bold;
+
+      @include respond-to('xs') {
+        font-size: $font-size-2xl;
+      }
+    }
+
+    p {
+      margin: 0;
+      font-size: $font-size-lg;
+      opacity: 0.9;
+
+      @include respond-to('xs') {
+        font-size: $font-size-base;
+      }
+    }
+  }
+
+  .welcome-actions {
+    ::ng-deep .p-button {
+      background: white;
+      color: $color-primary;
+      border: none;
+      font-weight: $font-weight-semibold;
+      padding: $spacing-3 $spacing-6;
+
+      &:hover {
+        background: rgba(white, 0.9);
+      }
+    }
+  }
+}
+
+// KPI Grid (monday.com style)
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: $spacing-4;
+  padding: 0 $spacing-6 $spacing-6;
+
+  @include respond-to('xs') {
+    grid-template-columns: 1fr;
+    padding: 0 $spacing-4 $spacing-4;
+  }
+}
+
+.kpi-card {
+  background: white;
+  border-radius: $border-radius-lg;
+  padding: $spacing-6;
+  box-shadow: $shadow-sm;
+  cursor: pointer;
+  transition: all $transition-base;
+  @include flex-start;
+  gap: $spacing-4;
+
+  &:hover {
+    box-shadow: $shadow-lg;
+    transform: translateY(-4px);
+  }
+
+  &.status-breakdown {
+    grid-column: span 2;
+
+    @include respond-to('xs') {
+      grid-column: span 1;
+    }
+  }
+
+  .kpi-icon {
+    @include flex-center;
+    width: 56px;
+    height: 56px;
+    border-radius: $border-radius-lg;
+    font-size: 24px;
+    flex-shrink: 0;
+
+    &.bookings {
+      background: rgba($color-primary, 0.1);
+      color: $color-primary;
+    }
+
+    &.warning {
+      background: rgba($color-warning, 0.1);
+      color: $color-warning;
+    }
+
+    &.stock {
+      background: rgba($color-success, 0.1);
+      color: $color-success;
+    }
+
+    &.danger {
+      background: rgba($color-danger, 0.1);
+      color: $color-danger;
+    }
+
+    &.invoice {
+      background: rgba($color-info, 0.1);
+      color: $color-info;
+    }
+  }
+
+  .kpi-content {
+    flex: 1;
+
+    .kpi-label {
+      font-size: $font-size-sm;
+      color: $text-secondary;
+      font-weight: $font-weight-medium;
+      margin-bottom: $spacing-1;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-value {
+      font-size: $font-size-4xl;
+      font-weight: $font-weight-bold;
+      color: $text-primary;
+      line-height: 1;
+      margin-bottom: $spacing-2;
+    }
+
+    .kpi-subtitle {
+      font-size: $font-size-sm;
+      color: $text-muted;
+    }
+
+    .kpi-amount {
+      font-size: $font-size-lg;
+      font-weight: $font-weight-semibold;
+      color: $color-danger;
+    }
+
+    .kpi-trend {
+      @include flex-start;
+      gap: $spacing-1;
+      font-size: $font-size-sm;
+      color: $color-success;
+      font-weight: $font-weight-medium;
+
+      i {
+        font-size: 12px;
+      }
+    }
+  }
+
+  .status-list {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3;
+    margin-top: $spacing-3;
+
+    .status-item {
+      @include flex-between;
+      padding: $spacing-2;
+      border-radius: $border-radius-sm;
+      transition: background $transition-fast;
+
+      &:hover {
+        background: $bg-hover;
+      }
+
+      .status-count {
+        font-size: $font-size-lg;
+        font-weight: $font-weight-semibold;
+        color: $text-primary;
+      }
+    }
+  }
+}
+
+// Needs Attention Section (monday.com style)
+.needs-attention-section {
+  padding: 0 $spacing-6 $spacing-6;
+
+  @include respond-to('xs') {
+    padding: 0 $spacing-4 $spacing-4;
+  }
+
+  .section-header {
+    @include flex-between;
+    margin-bottom: $spacing-4;
+
+    h2 {
+      @include flex-start;
+      gap: $spacing-2;
+      margin: 0;
+      font-size: $font-size-2xl;
+      font-weight: $font-weight-semibold;
+      color: $text-primary;
+
+      i {
+        color: $color-warning;
+      }
+    }
+
+    .item-count {
+      background: $color-gray-100;
+      color: $text-secondary;
+      padding: $spacing-1 $spacing-3;
+      border-radius: $border-radius-full;
+      font-size: $font-size-sm;
+      font-weight: $font-weight-medium;
+    }
+  }
+}
+
+.attention-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+}
+
+.attention-item {
+  @include flex-start;
+  gap: $spacing-4;
+  background: white;
+  border-radius: $border-radius-lg;
+  padding: $spacing-4;
+  box-shadow: $shadow-sm;
+  cursor: pointer;
+  transition: all $transition-base;
+  border-left: 4px solid transparent;
+
+  &:hover {
+    box-shadow: $shadow-md;
+    transform: translateX(4px);
+  }
+
+  &.priority-high {
+    border-left-color: $color-danger;
+  }
+
+  &.priority-medium {
+    border-left-color: $color-warning;
+  }
+
+  &.priority-low {
+    border-left-color: $color-info;
+  }
+
+  .item-icon {
+    @include flex-center;
+    width: 48px;
+    height: 48px;
+    border-radius: $border-radius-base;
+    background: $bg-secondary;
+    color: $text-secondary;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .item-content {
+    flex: 1;
+    min-width: 0;
+
+    .item-title {
+      font-size: $font-size-base;
+      font-weight: $font-weight-semibold;
+      color: $text-primary;
+      margin-bottom: $spacing-1;
+      @include truncate;
+    }
+
+    .item-description {
+      font-size: $font-size-sm;
+      color: $text-secondary;
+      margin-bottom: $spacing-2;
+      @include line-clamp(2);
+    }
+
+    .item-meta {
+      @include flex-start;
+      gap: $spacing-3;
+      font-size: $font-size-xs;
+
+      .item-date {
+        color: $text-muted;
+      }
+
+      .priority-tag {
+        font-size: $font-size-xs;
+      }
+    }
+  }
+
+  .item-action {
+    @include flex-center;
+    width: 32px;
+    height: 32px;
+    border-radius: $border-radius-base;
+    background: $bg-hover;
+    color: $text-secondary;
+    flex-shrink: 0;
+
+    i {
+      font-size: 14px;
+    }
+  }
+}

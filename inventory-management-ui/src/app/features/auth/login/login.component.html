@@ -1,0 +1,81 @@
+<div class="login-container">
+  <div class="login-card-wrapper">
+    <p-card>
+      <ng-template pTemplate="header">
+        <div class="login-header">
+          <i class="pi pi-box" style="font-size: 3rem; color: #3b82f6;"></i>
+          <h2>Inventory Management System</h2>
+          <p>Sign in to your account</p>
+        </div>
+      </ng-template>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <div class="form-field">
+          <label for="username">Username</label>
+          <input 
+            pInputText 
+            id="username" 
+            formControlName="username"
+            placeholder="Enter your username"
+            [class.ng-invalid]="f['username'].invalid && f['username'].touched"
+          />
+          <small 
+            class="p-error" 
+            *ngIf="f['username'].invalid && f['username'].touched"
+          >
+            Username is required
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <p-password 
+            id="password"
+            formControlName="password"
+            placeholder="Enter your password"
+            [toggleMask]="true"
+            [feedback]="false"
+            styleClass="w-full"
+            [inputStyle]="{'width': '100%'}"
+            [class.ng-invalid]="f['password'].invalid && f['password'].touched"
+          ></p-password>
+          <small 
+            class="p-error" 
+            *ngIf="f['password'].invalid && f['password'].touched"
+          >
+            Password is required (minimum 6 characters)
+          </small>
+        </div>
+
+        <div class="form-field-checkbox">
+          <p-checkbox 
+            formControlName="rememberMe" 
+            [binary]="true"
+            inputId="rememberMe"
+            label="Remember me"
+          ></p-checkbox>
+        </div>
+
+        <div class="form-actions">
+          <p-button 
+            type="submit"
+            label="Sign In"
+            icon="pi pi-sign-in"
+            [loading]="loading"
+            [disabled]="loading"
+            styleClass="w-full"
+          ></p-button>
+        </div>
+      </form>
+
+      <ng-template pTemplate="footer">
+        <div class="login-footer">
+          <p class="default-credentials">
+            <strong>Default Credentials:</strong><br>
+            Username: <code>admin</code> | Password: <code>Admin&#64;123</code>
+          </p>
+        </div>
+      </ng-template>
+    </p-card>
+  </div>
+</div>

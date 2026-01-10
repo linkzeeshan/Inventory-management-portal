@@ -1,0 +1,204 @@
+.stock-activity {
+  padding: 1.5rem;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.activity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--surface-border);
+
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-color);
+    margin: 0;
+  }
+
+  .activity-count {
+    font-size: 0.9rem;
+    color: var(--text-color-secondary);
+    background: var(--surface-ground);
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+  }
+}
+
+.activity-timeline {
+  position: relative;
+
+  .activity-item {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+
+    &.last {
+      margin-bottom: 0;
+    }
+
+    .activity-indicator {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+
+      .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+        flex-shrink: 0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        z-index: 1;
+
+        i {
+          font-size: 1rem;
+        }
+      }
+
+      .activity-line {
+        width: 2px;
+        flex: 1;
+        background: var(--surface-border);
+        position: absolute;
+        top: 40px;
+        bottom: -24px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+    }
+
+    .activity-content {
+      flex: 1;
+      background: var(--surface-card);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--border-radius);
+      padding: 1rem;
+      transition: all 0.2s;
+
+      &:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border-color: var(--primary-color);
+      }
+
+      .activity-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+
+        .activity-action {
+          font-weight: 600;
+          color: var(--text-color);
+          font-size: 0.95rem;
+        }
+
+        .activity-time {
+          font-size: 0.85rem;
+          color: var(--text-color-secondary);
+        }
+      }
+
+      .activity-description {
+        color: var(--text-color-secondary);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 0.75rem;
+      }
+
+      .activity-user {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--text-color-secondary);
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--surface-border);
+
+        i {
+          font-size: 0.9rem;
+          color: var(--primary-color);
+        }
+      }
+
+      .activity-metadata {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--surface-border);
+
+        .metadata-item {
+          display: flex;
+          gap: 0.5rem;
+          font-size: 0.85rem;
+          margin-bottom: 0.25rem;
+
+          .metadata-key {
+            font-weight: 500;
+            color: var(--text-color-secondary);
+            text-transform: capitalize;
+          }
+
+          .metadata-value {
+            color: var(--text-color);
+          }
+        }
+      }
+    }
+  }
+}
+
+// Mobile responsive
+@media (max-width: 768px) {
+  .stock-activity {
+    padding: 1rem;
+  }
+
+  .activity-timeline {
+    .activity-item {
+      gap: 0.75rem;
+
+      .activity-indicator {
+        .activity-icon {
+          width: 32px;
+          height: 32px;
+          font-size: 0.9rem;
+
+          i {
+            font-size: 0.9rem;
+          }
+        }
+
+        .activity-line {
+          top: 32px;
+        }
+      }
+
+      .activity-content {
+        padding: 0.75rem;
+
+        .activity-header-row {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.25rem;
+        }
+      }
+    }
+  }
+}
+
+// Empty state
+::ng-deep {
+  app-empty-state {
+    padding: 2rem 0;
+  }
+}

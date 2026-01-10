@@ -1,0 +1,314 @@
+<div class="stock-form-container">
+  <!-- Modern Header with Icon -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <i class="pi pi-box"></i>
+      </div>
+      <div class="header-text">
+        <h1>{{ isEditMode ? 'Edit Stock Lot' : 'New Stock Lot' }}</h1>
+        <p class="header-description">
+          {{ isEditMode ? 'Update stock lot information' : 'Create a new stock lot for godown inventory' }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <form [formGroup]="stockForm" (ngSubmit)="onSubmit()" class="stock-form">
+    <!-- Card-based Sections (No Harsh Blue Accordions) -->
+    <div class="form-sections">
+      
+      <!-- Section 1: Basic Information -->
+      <div class="form-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="pi pi-info-circle"></i>
+          </div>
+          <h3>Basic Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <!-- Lot No -->
+            <div class="form-field">
+              <label for="lotNo">Lot No <span class="required">*</span></label>
+              <input 
+                pInputText 
+                id="lotNo" 
+                formControlName="lotNo"
+                placeholder="Enter lot number"
+                [class.p-invalid]="isFieldInvalid('lotNo')"
+              />
+              <small class="p-error" *ngIf="isFieldInvalid('lotNo')">
+                {{ getFieldError('lotNo') }}
+              </small>
+            </div>
+
+            <!-- Entry Date -->
+            <div class="form-field">
+              <label for="entryDate">Entry Date <span class="required">*</span></label>
+              <p-calendar 
+                inputId="entryDate"
+                formControlName="entryDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                [class.p-invalid]="isFieldInvalid('entryDate')"
+              ></p-calendar>
+              <small class="p-error" *ngIf="isFieldInvalid('entryDate')">
+                {{ getFieldError('entryDate') }}
+              </small>
+            </div>
+
+            <!-- Godown -->
+            <div class="form-field">
+              <label for="godown">Godown <span class="required">*</span></label>
+              <p-dropdown
+                inputId="godown"
+                formControlName="godownId"
+                [options]="godownOptions"
+                placeholder="Select Godown"
+                [class.p-invalid]="isFieldInvalid('godownId')"
+                [showClear]="true"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('godownId')">
+                {{ getFieldError('godownId') }}
+              </small>
+            </div>
+
+            <!-- Item -->
+            <div class="form-field">
+              <label for="item">Item <span class="required">*</span></label>
+              <p-dropdown
+                inputId="item"
+                formControlName="itemId"
+                [options]="itemOptions"
+                placeholder="Select Item"
+                [class.p-invalid]="isFieldInvalid('itemId')"
+                [showClear]="true"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('itemId')">
+                {{ getFieldError('itemId') }}
+              </small>
+            </div>
+
+            <!-- Item Description -->
+            <div class="form-field full-width">
+              <label for="itemDescription">Item Description</label>
+              <textarea 
+                pInputTextarea
+                id="itemDescription"
+                formControlName="itemDescription"
+                placeholder="Enter item description"
+                rows="3"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Quantity Information -->
+      <div class="form-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="pi pi-chart-bar"></i>
+          </div>
+          <h3>Quantity Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <!-- Initial Balance -->
+            <div class="form-field">
+              <label for="initialBalance">Initial Balance <span class="required">*</span></label>
+              <p-inputNumber
+                inputId="initialBalance"
+                formControlName="initialBalance"
+                mode="decimal"
+                [minFractionDigits]="0"
+                [maxFractionDigits]="2"
+                [min]="0"
+                placeholder="0"
+                [class.p-invalid]="isFieldInvalid('initialBalance')"
+              ></p-inputNumber>
+              <small class="p-error" *ngIf="isFieldInvalid('initialBalance')">
+                {{ getFieldError('initialBalance') }}
+              </small>
+            </div>
+
+            <!-- Initial Weight -->
+            <div class="form-field">
+              <label for="initialWeight">Initial Weight (KG)</label>
+              <p-inputNumber
+                inputId="initialWeight"
+                formControlName="initialWeight"
+                mode="decimal"
+                [minFractionDigits]="0"
+                [maxFractionDigits]="2"
+                [min]="0"
+                placeholder="0 KG"
+                suffix=" KG"
+              ></p-inputNumber>
+            </div>
+
+            <!-- Packing -->
+            <div class="form-field">
+              <label for="packing">Packing <span class="required">*</span></label>
+              <p-dropdown
+                inputId="packing"
+                formControlName="packing"
+                [options]="packingOptions"
+                placeholder="CTN"
+                [class.p-invalid]="isFieldInvalid('packing')"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('packing')">
+                {{ getFieldError('packing') }}
+              </small>
+            </div>
+
+            <!-- Packing Type -->
+            <div class="form-field">
+              <label for="packingType">Packing Type</label>
+              <input 
+                pInputText 
+                id="packingType" 
+                formControlName="packingType"
+                placeholder="e.g., 50kg bags, 25kg cartons"
+              />
+            </div>
+
+            <!-- Computed Fields Display (Edit Mode Only) -->
+            <div class="form-field computed-field" *ngIf="isEditMode">
+              <label>Quantity Sold</label>
+              <div class="computed-value">
+                <i class="pi pi-shopping-cart"></i>
+                <span>Calculated from DO deductions</span>
+              </div>
+              <small class="field-hint">This is a computed field and cannot be edited</small>
+            </div>
+
+            <div class="form-field computed-field" *ngIf="isEditMode">
+              <label>In-Hand Quantity</label>
+              <div class="computed-value">
+                <i class="pi pi-check-circle"></i>
+                <span>Initial Balance - Quantity Sold</span>
+              </div>
+              <small class="field-hint">This is a computed field and cannot be edited</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Rate Information -->
+      <div class="form-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="pi pi-money-bill"></i>
+          </div>
+          <h3>Rate Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <!-- Rate -->
+            <div class="form-field">
+              <label for="rate">Rate <span class="required">*</span></label>
+              <p-inputNumber
+                inputId="rate"
+                formControlName="rate"
+                mode="currency"
+                currency="PKR"
+                [minFractionDigits]="2"
+                [min]="0"
+                placeholder="PKR 0.00"
+                [class.p-invalid]="isFieldInvalid('rate')"
+              ></p-inputNumber>
+              <small class="p-error" *ngIf="isFieldInvalid('rate')">
+                {{ getFieldError('rate') }}
+              </small>
+            </div>
+
+            <!-- Rate Count -->
+            <div class="form-field">
+              <label for="rateCount">Rate Count</label>
+              <p-inputNumber
+                inputId="rateCount"
+                formControlName="rateCount"
+                mode="decimal"
+                [minFractionDigits]="0"
+                [min]="0"
+                placeholder="0"
+              ></p-inputNumber>
+            </div>
+
+            <!-- Rate Per KG -->
+            <div class="form-field">
+              <label for="ratePerKg">Rate Per KG</label>
+              <p-inputNumber
+                inputId="ratePerKg"
+                formControlName="ratePerKg"
+                mode="currency"
+                currency="PKR"
+                [minFractionDigits]="2"
+                [min]="0"
+                placeholder="PKR 0.00"
+              ></p-inputNumber>
+            </div>
+
+            <!-- Total Amount (Computed) -->
+            <div class="form-field computed-field highlight full-width">
+              <label>Total Amount</label>
+              <div class="computed-value total">
+                <i class="pi pi-calculator"></i>
+                <span class="amount">{{ getTotalAmount() | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+              <small class="field-hint">Rate × Initial Balance OR Rate Per KG × Initial Weight</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Additional Information -->
+      <div class="form-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="pi pi-file-edit"></i>
+          </div>
+          <h3>Additional Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <!-- Comments -->
+            <div class="form-field full-width">
+              <label for="comments">Comments</label>
+              <textarea 
+                pInputTextarea
+                id="comments"
+                formControlName="comments"
+                placeholder="Enter any additional comments or notes"
+                rows="4"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button 
+        pButton 
+        type="button"
+        label="Cancel" 
+        icon="pi pi-times"
+        class="p-button-outlined p-button-secondary"
+        (click)="onCancel()"
+      ></button>
+      <button 
+        pButton 
+        type="submit"
+        [label]="isEditMode ? 'Update Stock Lot' : 'Create Stock Lot'"
+        icon="pi pi-check"
+        class="p-button-primary"
+        [disabled]="stockForm.invalid || isSubmitting"
+        [loading]="isSubmitting"
+      ></button>
+    </div>
+  </form>
+</div>

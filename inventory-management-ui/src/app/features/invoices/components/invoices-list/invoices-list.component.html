@@ -1,0 +1,49 @@
+<div class="invoices-page">
+  <div class="page-header">
+    <div class="header-content">
+      <h1>
+        <i class="pi pi-file"></i>
+        Invoices
+      </h1>
+      <p>Manage invoices and track payments</p>
+    </div>
+    <div class="header-actions">
+      <button 
+        pButton 
+        label="New Invoice" 
+        icon="pi pi-plus" 
+        (click)="createNewInvoice()"
+        class="p-button-primary"
+      ></button>
+    </div>
+  </div>
+
+  <app-filter-bar
+    placeholder="Search invoices..."
+    (searchChange)="onSearch($event)"
+    (filterChange)="onFilterChange($event)"
+  >
+    <div filters class="filter-controls">
+      <p-dropdown
+        [options]="paymentStatusOptions"
+        placeholder="Filter by Status"
+        [showClear]="true"
+        styleClass="filter-dropdown"
+      ></p-dropdown>
+    </div>
+  </app-filter-bar>
+
+  <app-board-table
+    [data]="(invoices$ | async) || []"
+    [columns]="columns"
+    [actions]="actions"
+    [totalRecords]="totalRecords"
+    [loading]="(loading$ | async) || false"
+    [rows]="10"
+    [rowsPerPageOptions]="[10, 25, 50, 100]"
+    [selectionMode]="null"
+    [lazy]="true"
+    (pageChange)="onPageChange($event)"
+    (sortChange)="onPageChange($event)"
+  ></app-board-table>
+</div>

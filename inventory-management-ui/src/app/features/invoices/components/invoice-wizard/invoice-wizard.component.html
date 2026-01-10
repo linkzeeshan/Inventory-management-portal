@@ -1,0 +1,366 @@
+<div class="invoice-wizard-container">
+  <!-- Modern Header with Progress -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <i class="pi pi-file-edit"></i>
+      </div>
+      <div class="header-text">
+        <h1>Create New Invoice</h1>
+        <p class="header-description">{{ stepDescription }}</p>
+      </div>
+    </div>
+    
+    <!-- Progress Bar -->
+    <div class="progress-container">
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="progressPercentage"></div>
+      </div>
+      <div class="progress-steps">
+        <div class="step" [class.active]="currentStep >= 1" [class.current]="currentStep === 1">
+          <div class="step-number">1</div>
+          <div class="step-label">Select DOs</div>
+        </div>
+        <div class="step" [class.active]="currentStep >= 2" [class.current]="currentStep === 2">
+          <div class="step-number">2</div>
+          <div class="step-label">Charges</div>
+        </div>
+        <div class="step" [class.active]="currentStep >= 3" [class.current]="currentStep === 3">
+          <div class="step-number">3</div>
+          <div class="step-label">Review</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wizard Content -->
+  <div class="wizard-content">
+    
+    <!-- Step 1: Select Delivery Orders -->
+    <div class="wizard-step" *ngIf="currentStep === 1">
+      <div class="step-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="pi pi-list"></i>
+          </div>
+          <h3>Available Delivery Orders</h3>
+          <span class="badge" *ngIf="selectedDOs.length > 0">{{ selectedDOs.length }} selected</span>
+        </div>
+        
+        <div class="card-body">
+          <!-- Available DOs Table -->
+          <div class="do-selection-table" *ngIf="availableDOs.length > 0">
+            <div class="table-header">
+              <div class="col-checkbox"></div>
+              <div class="col-do">DO #</div>
+              <div class="col-buyer">Buyer</div>
+              <div class="col-item">Item</div>
+              <div class="col-lot">Lot #</div>
+              <div class="col-qty">Qty</div>
+              <div class="col-godown">Godown</div>
+              <div class="col-amount">Amount</div>
+            </div>
+            
+            <div class="table-body">
+              <div class="table-row" 
+                   *ngFor="let doItem of availableDOs"
+                   [class.selected]="isDOSelected(doItem.id)"
+                   (click)="toggleDOSelection(doItem)">
+                <div class="col-checkbox">
+                  <p-checkbox 
+                    [binary]="true" 
+                    [ngModel]="isDOSelected(doItem.id)"
+                    (click)="$event.stopPropagation()">
+                  </p-checkbox>
+                </div>
+                <div class="col-do">{{ doItem.doNumber }}</div>
+                <div class="col-buyer">{{ doItem.buyerName }}</div>
+                <div class="col-item">{{ doItem.itemName }}</div>
+                <div class="col-lot">{{ doItem.lotNo }}</div>
+                <div class="col-qty">{{ doItem.quantity | number }}</div>
+                <div class="col-godown">{{ doItem.godownName }}</div>
+                <div class="col-amount">{{ (doItem.rate * doItem.quantity) | currency:'PKR':'symbol':'1.2-2' }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-state" *ngIf="availableDOs.length === 0">
+            <i class="pi pi-inbox"></i>
+            <h3>No Available Delivery Orders</h3>
+            <p>All delivery orders have been invoiced or there are no active DOs.</p>
+          </div>
+
+          <!-- Selected DOs Summary -->
+          <div class="selected-summary" *ngIf="selectedDOs.length > 0">
+            <h4>Selected Delivery Orders ({{ selectedDOs.length }})</h4>
+            <div class="selected-items">
+              <div class="selected-item" *ngFor="let doItem of selectedDOs">
+                <div class="item-info">
+                  <span class="do-number">{{ doItem.doNumber }}</span>
+                  <span class="buyer">{{ doItem.buyerName }}</span>
+                  <span class="details">{{ doItem.itemName }} - Lot {{ doItem.lotNo }} - Qty: {{ doItem.quantity }}</span>
+                </div>
+                <div class="item-amount">{{ doItem.amount | currency:'PKR':'symbol':'1.2-2' }}</div>
+                <button pButton 
+                        icon="pi pi-times" 
+                        class="p-button-rounded p-button-text p-button-danger"
+                        (click)="removeDO(doItem.id)">
+                </button>
+              </div>
+            </div>
+            <div class="subtotal-row">
+              <span>Subtotal:</span>
+              <span class="amount">{{ subtotal | currency:'PKR':'symbol':'1.2-2' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Enter Billing Charges -->
+    <div class="wizard-step" *ngIf="currentStep === 2">
+      <div class="step-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="pi pi-money-bill"></i>
+          </div>
+          <h3>Billing Charges</h3>
+        </div>
+        
+        <div class="card-body">
+          <form [formGroup]="chargesForm" class="charges-form">
+            <div class="form-grid">
+              <!-- Weight Charge -->
+              <div class="form-field">
+                <label for="weight">Weight Charge</label>
+                <p-inputNumber
+                  inputId="weight"
+                  formControlName="weight"
+                  mode="currency"
+                  currency="PKR"
+                  [minFractionDigits]="2"
+                  [min]="0"
+                  placeholder="PKR 0.00">
+                </p-inputNumber>
+              </div>
+
+              <!-- Tulai Charge -->
+              <div class="form-field">
+                <label for="tulai">Tulai Charge</label>
+                <p-inputNumber
+                  inputId="tulai"
+                  formControlName="tulai"
+                  mode="currency"
+                  currency="PKR"
+                  [minFractionDigits]="2"
+                  [min]="0"
+                  placeholder="PKR 0.00">
+                </p-inputNumber>
+              </div>
+
+              <!-- Plastic Charge -->
+              <div class="form-field">
+                <label for="plastic">Plastic Charge</label>
+                <p-inputNumber
+                  inputId="plastic"
+                  formControlName="plastic"
+                  mode="currency"
+                  currency="PKR"
+                  [minFractionDigits]="2"
+                  [min]="0"
+                  placeholder="PKR 0.00">
+                </p-inputNumber>
+              </div>
+
+              <!-- Bardana Charge -->
+              <div class="form-field">
+                <label for="bardana">Bardana Charge</label>
+                <p-inputNumber
+                  inputId="bardana"
+                  formControlName="bardana"
+                  mode="currency"
+                  currency="PKR"
+                  [minFractionDigits]="2"
+                  [min]="0"
+                  placeholder="PKR 0.00">
+                </p-inputNumber>
+              </div>
+
+              <!-- Cartage Charge -->
+              <div class="form-field">
+                <label for="cartage">Cartage Charge</label>
+                <p-inputNumber
+                  inputId="cartage"
+                  formControlName="cartage"
+                  mode="currency"
+                  currency="PKR"
+                  [minFractionDigits]="2"
+                  [min]="0"
+                  placeholder="PKR 0.00">
+                </p-inputNumber>
+              </div>
+            </div>
+
+            <!-- Charges Summary -->
+            <div class="charges-summary">
+              <h4>Charges Summary</h4>
+              <div class="summary-row">
+                <span>Weight:</span>
+                <span>{{ getChargeValue('weight') | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="summary-row">
+                <span>Tulai:</span>
+                <span>{{ getChargeValue('tulai') | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="summary-row">
+                <span>Plastic:</span>
+                <span>{{ getChargeValue('plastic') | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="summary-row">
+                <span>Bardana:</span>
+                <span>{{ getChargeValue('bardana') | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="summary-row">
+                <span>Cartage:</span>
+                <span>{{ getChargeValue('cartage') | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="summary-row total">
+                <span>Total Charges:</span>
+                <span>{{ totalCharges | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Review & Confirm -->
+    <div class="wizard-step" *ngIf="currentStep === 3">
+      <div class="step-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="pi pi-check-circle"></i>
+          </div>
+          <h3>Review Invoice</h3>
+        </div>
+        
+        <div class="card-body">
+          <!-- Selected DOs Review -->
+          <div class="review-section">
+            <h4>Delivery Orders ({{ selectedDOs.length }})</h4>
+            <div class="review-table">
+              <div class="review-row header">
+                <span>DO #</span>
+                <span>Buyer</span>
+                <span>Item</span>
+                <span>Lot</span>
+                <span>Qty</span>
+                <span>Amount</span>
+              </div>
+              <div class="review-row" *ngFor="let doItem of selectedDOs">
+                <span>{{ doItem.doNumber }}</span>
+                <span>{{ doItem.buyerName }}</span>
+                <span>{{ doItem.itemName }}</span>
+                <span>{{ doItem.lotNo }}</span>
+                <span>{{ doItem.quantity | number }}</span>
+                <span>{{ doItem.amount | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="review-row subtotal">
+                <span colspan="5">Subtotal:</span>
+                <span>{{ subtotal | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charges Review -->
+          <div class="review-section">
+            <h4>Billing Charges</h4>
+            <div class="charges-breakdown">
+              <div class="charge-item">
+                <span>Weight:</span>
+                <span>{{ getChargeValue('weight') | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="charge-item">
+                <span>Tulai:</span>
+                <span>{{ getChargeValue('tulai') | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="charge-item">
+                <span>Plastic:</span>
+                <span>{{ getChargeValue('plastic') | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="charge-item">
+                <span>Bardana:</span>
+                <span>{{ getChargeValue('bardana') | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="charge-item">
+                <span>Cartage:</span>
+                <span>{{ getChargeValue('cartage') | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="charge-item total">
+                <span>Total Charges:</span>
+                <span>{{ totalCharges | currency:'PKR':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grand Total -->
+          <div class="grand-total">
+            <div class="total-card">
+              <div class="total-label">Invoice Total</div>
+              <div class="total-amount">{{ invoiceTotal | currency:'PKR':'symbol':'1.2-2' }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wizard Actions -->
+  <div class="wizard-actions">
+    <button 
+      pButton 
+      type="button"
+      label="Cancel" 
+      icon="pi pi-times"
+      class="p-button-outlined p-button-secondary"
+      (click)="cancel()">
+    </button>
+    
+    <div class="action-group">
+      <button 
+        pButton 
+        type="button"
+        label="Previous" 
+        icon="pi pi-chevron-left"
+        class="p-button-outlined"
+        (click)="previousStep()"
+        [disabled]="currentStep === 1">
+      </button>
+      
+      <button 
+        pButton 
+        type="button"
+        *ngIf="currentStep < totalSteps"
+        label="Next" 
+        icon="pi pi-chevron-right"
+        iconPos="right"
+        class="p-button-primary"
+        (click)="nextStep()"
+        [disabled]="!canProceedToNextStep()">
+      </button>
+      
+      <button 
+        pButton 
+        type="button"
+        *ngIf="currentStep === totalSteps"
+        label="Create Invoice" 
+        icon="pi pi-check"
+        class="p-button-success"
+        (click)="createInvoice()"
+        [disabled]="isSubmitting"
+        [loading]="isSubmitting">
+      </button>
+    </div>
+  </div>
+</div>

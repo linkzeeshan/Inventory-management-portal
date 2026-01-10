@@ -1,0 +1,35 @@
+@import 'styles/variables';
+@import 'styles/mixins';
+
+.form-layout {
+  &.form-card {
+    @include card;
+    margin-bottom: $spacing-6;
+  }
+
+  .form-title {
+    margin: 0 0 $spacing-6 0;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+    padding-bottom: $spacing-4;
+    border-bottom: 2px solid $border-color;
+  }
+
+  .form-grid {
+    display: grid;
+    gap: $spacing-4;
+
+    &.two-column {
+      grid-template-columns: repeat(2, 1fr);
+
+      @include respond-to('xs') {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    &.one-column {
+      grid-template-columns: 1fr;
+    }
+  }
+}

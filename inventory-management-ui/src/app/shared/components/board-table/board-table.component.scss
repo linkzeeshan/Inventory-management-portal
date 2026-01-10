@@ -1,0 +1,121 @@
+@import 'styles/variables';
+@import 'styles/mixins';
+
+.board-table-container {
+  background: $color-white;
+  border-radius: $border-radius-base;
+  box-shadow: $shadow-sm;
+  overflow: hidden;
+
+  ::ng-deep .p-datatable {
+    .p-datatable-header {
+      background: $bg-secondary;
+      border-bottom: 2px solid $border-color;
+      padding: $spacing-4;
+    }
+
+    .p-datatable-thead > tr > th {
+      background: $bg-secondary;
+      color: $text-secondary;
+      font-weight: $font-weight-semibold;
+      font-size: $font-size-sm;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: $spacing-3 $spacing-4;
+      border-bottom: 2px solid $border-color;
+    }
+
+    .p-datatable-tbody > tr {
+      transition: background $transition-fast;
+
+      &:hover {
+        background: $bg-hover;
+      }
+
+      > td {
+        padding: $spacing-3 $spacing-4;
+        font-size: $font-size-sm;
+      }
+    }
+
+    .p-paginator {
+      background: $bg-secondary;
+      border-top: 1px solid $border-color;
+      padding: $spacing-3 $spacing-4;
+    }
+  }
+
+  .action-buttons {
+    @include flex-start;
+    gap: $spacing-1;
+  }
+
+  .text-right {
+    text-align: right;
+    display: block;
+  }
+}
+
+// Mobile Card List
+.mobile-card-list {
+  padding: $spacing-4;
+
+  .mobile-card {
+    background: $color-white;
+    border: 1px solid $border-color;
+    border-radius: $border-radius-base;
+    padding: $spacing-4;
+    margin-bottom: $spacing-3;
+    cursor: pointer;
+    transition: all $transition-fast;
+
+    &:hover {
+      box-shadow: $shadow-md;
+      transform: translateY(-2px);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+
+    .card-content {
+      margin-bottom: $spacing-3;
+
+      .card-field {
+        @include flex-between;
+        padding: $spacing-2 0;
+        border-bottom: 1px solid $border-color-light;
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        .field-label {
+          font-size: $font-size-xs;
+          color: $text-secondary;
+          font-weight: $font-weight-medium;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .field-value {
+          font-size: $font-size-sm;
+          color: $text-primary;
+          font-weight: $font-weight-medium;
+          text-align: right;
+        }
+      }
+    }
+
+    .card-actions {
+      @include flex-end;
+      gap: $spacing-2;
+      padding-top: $spacing-3;
+      border-top: 1px solid $border-color-light;
+    }
+  }
+
+  .mobile-pagination {
+    margin-top: $spacing-4;
+  }
+}

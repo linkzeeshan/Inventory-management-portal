@@ -1,0 +1,49 @@
+<aside class="sidebar" [class.collapsed]="collapsed">
+  <div class="sidebar-header">
+    <div class="logo">
+      <i class="pi pi-box"></i>
+      <span class="logo-text" *ngIf="!collapsed">Inventory</span>
+    </div>
+    <button 
+      class="toggle-btn" 
+      (click)="onToggle()"
+      pButton
+      icon="pi pi-bars"
+      [pTooltip]="collapsed ? 'Expand' : 'Collapse'"
+      tooltipPosition="right"
+    ></button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul class="menu-list">
+      <li 
+        *ngFor="let item of menuItems"
+        class="menu-item"
+        [class.active]="isActive(item.route)"
+        [hidden]="!canAccessMenuItem(item)"
+      >
+        <a 
+          [routerLink]="item.route"
+          class="menu-link"
+          [pTooltip]="collapsed ? item.label : ''"
+          tooltipPosition="right"
+        >
+          <i [class]="item.icon"></i>
+          <span class="menu-label" *ngIf="!collapsed">{{ item.label }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer" *ngIf="currentUser">
+    <div class="user-info">
+      <div class="user-avatar">
+        <i class="pi pi-user"></i>
+      </div>
+      <div class="user-details" *ngIf="!collapsed">
+        <div class="user-name">{{ currentUser.fullName }}</div>
+        <div class="user-role">{{ currentUser.role }}</div>
+      </div>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,7 @@
+<div class="form-layout" [class.form-card]="showCard">
+  <h3 *ngIf="title" class="form-title">{{ title }}</h3>
+  
+  <div class="form-grid" [class.two-column]="columns === 2" [class.one-column]="columns === 1">
+    <ng-content></ng-content>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+@import 'styles/variables';
+
+::ng-deep .status-badge {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  padding: $spacing-1 $spacing-3;
+  border-radius: $border-radius-full;
+  
+  .p-tag-icon {
+    font-size: 10px;
+    margin-right: $spacing-1;
+  }
+}

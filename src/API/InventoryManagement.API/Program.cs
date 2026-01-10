@@ -123,6 +123,7 @@ builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IStockService, StockService>();
 builder.Services.AddScoped<IDeliveryOrderService, DeliveryOrderService>();
+// InvoiceService removed - controllers deleted
 builder.Services.AddScoped<IAuditService, AuditService>();
 
 // Infrastructure services

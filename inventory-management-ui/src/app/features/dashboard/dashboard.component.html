@@ -1,0 +1,161 @@
+<div class="dashboard-container">
+  <!-- Welcome Header -->
+  <div class="dashboard-welcome">
+    <div class="welcome-text">
+      <h1>Good {{ getTimeOfDay() }}, {{ currentUser?.fullName }}!</h1>
+      <p>Here's what's happening with your inventory today</p>
+    </div>
+    <div class="welcome-actions">
+      <button pButton label="New Booking" icon="pi pi-plus" class="p-button-primary"></button>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid" *ngIf="kpis$ | async as kpis">
+    <!-- Bookings This Month -->
+    <div class="kpi-card" (click)="navigateToBookings()">
+      <div class="kpi-icon bookings">
+        <i class="pi pi-calendar"></i>
+      </div>
+      <div class="kpi-content">
+        <div class="kpi-label">Bookings This Month</div>
+        <div class="kpi-value">{{ kpis.bookingsThisMonth }}</div>
+        <div class="kpi-trend">
+          <i class="pi pi-arrow-up"></i>
+          <span>12% from last month</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TT Payable -->
+    <div class="kpi-card" (click)="navigateToBookings('TTPayable')">
+      <div class="kpi-icon warning">
+        <i class="pi pi-clock"></i>
+      </div>
+      <div class="kpi-content">
+        <div class="kpi-label">TT Payable</div>
+        <div class="kpi-value">{{ kpis.bookingsByStatus.ttPayable }}</div>
+        <div class="kpi-subtitle">Awaiting payment</div>
+      </div>
+    </div>
+
+    <!-- Stock In Hand -->
+    <div class="kpi-card" (click)="navigateToStock()">
+      <div class="kpi-icon stock">
+        <i class="pi pi-box"></i>
+      </div>
+      <div class="kpi-content">
+        <div class="kpi-label">Stock In Hand</div>
+        <div class="kpi-value">{{ kpis.stockInHand | number }}</div>
+        <div class="kpi-subtitle">Available units</div>
+      </div>
+    </div>
+
+    <!-- DOs Expiring Soon -->
+    <div class="kpi-card" (click)="navigateToDeliveryOrders()">
+      <div class="kpi-icon danger">
+        <i class="pi pi-exclamation-triangle"></i>
+      </div>
+      <div class="kpi-content">
+        <div class="kpi-label">DOs Expiring Soon</div>
+        <div class="kpi-value">{{ kpis.dosExpiringSoon }}</div>
+        <div class="kpi-subtitle">Within 5 days</div>
+      </div>
+    </div>
+
+    <!-- Unpaid Invoices -->
+    <div class="kpi-card" (click)="navigateToInvoices('Unpaid')">
+      <div class="kpi-icon invoice">
+        <i class="pi pi-file"></i>
+      </div>
+      <div class="kpi-content">
+        <div class="kpi-label">Unpaid Invoices</div>
+        <div class="kpi-value">{{ kpis.unpaidInvoices }}</div>
+        <div class="kpi-amount">{{ kpis.unpaidAmount | currencyFormat }}</div>
+      </div>
+    </div>
+
+    <!-- Bookings Status Breakdown -->
+    <div class="kpi-card status-breakdown">
+      <div class="kpi-content">
+        <div class="kpi-label">Bookings by Status</div>
+        <div class="status-list">
+          <div class="status-item" (click)="navigateToBookings('TTPaid')">
+            <app-status-badge status="TTPaid"></app-status-badge>
+            <span class="status-count">{{ kpis.bookingsByStatus.ttPaid }}</span>
+          </div>
+          <div class="status-item" (click)="navigateToBookings('GateOutCleared')">
+            <app-status-badge status="GateOutCleared"></app-status-badge>
+            <span class="status-count">{{ kpis.bookingsByStatus.gateOutCleared }}</span>
+          </div>
+          <div class="status-item" (click)="navigateToBookings('StockEntry')">
+            <app-status-badge status="StockEntry"></app-status-badge>
+            <span class="status-count">{{ kpis.bookingsByStatus.stockEntry }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Needs Attention Section -->
+  <div class="needs-attention-section" *ngIf="needsAttention$ | async as items">
+    <div class="section-header">
+      <h2>
+        <i class="pi pi-bell"></i>
+        Needs Your Attention
+      </h2>
+      <span class="item-count">{{ items.length }} items</span>
+    </div>
+
+    <div class="attention-list" *ngIf="items.length > 0; else noItems">
+      <div 
+        *ngFor="let item of items" 
+        class="attention-item"
+        [class.priority-high]="item.priority === 'high'"
+        [class.priority-medium]="item.priority === 'medium'"
+        [class.priority-low]="item.priority === 'low'"
+        (click)="navigateToItem(item)"
+      >
+        <div class="item-icon" [ngSwitch]="item.type">
+          <i *ngSwitchCase="'booking'" class="pi pi-calendar"></i>
+          <i *ngSwitchCase="'stock'" class="pi pi-box"></i>
+          <i *ngSwitchCase="'deliveryOrder'" class="pi pi-truck"></i>
+          <i *ngSwitchCase="'invoice'" class="pi pi-file"></i>
+        </div>
+        
+        <div class="item-content">
+          <div class="item-title">{{ item.title }}</div>
+          <div class="item-description">{{ item.description }}</div>
+          <div class="item-meta">
+            <span class="item-date">{{ item.date | dateFormat }}</span>
+            <p-tag 
+              [value]="item.priority" 
+              [severity]="getPriorityColor(item.priority)"
+              styleClass="priority-tag"
+            ></p-tag>
+          </div>
+        </div>
+
+        <div class="item-action">
+          <i class="pi pi-chevron-right"></i>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noItems>
+      <app-empty-state
+        icon="pi pi-check-circle"
+        message="All caught up!"
+        description="No items need your attention right now"
+      ></app-empty-state>
+    </ng-template>
+  </div>
+
+  <!-- Loading State -->
+  <app-skeleton-loader *ngIf="loading$ | async" [rows]="6" type="card"></app-skeleton-loader>
+</div>
+
+<!-- Helper function in component -->
+<ng-container *ngIf="false">
+  {{ getTimeOfDay() }}
+</ng-container>

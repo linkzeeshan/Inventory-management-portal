@@ -1,0 +1,14 @@
+<p-toast></p-toast>
+
+<div class="app-container" *ngIf="!(loading$ | async); else loadingTemplate">
+  <router-outlet></router-outlet>
+</div>
+
+<ng-template #loadingTemplate>
+  <div class="loading-overlay">
+    <div class="spinner">
+      <i class="pi pi-spin pi-spinner" style="font-size: 3rem; color: #3b82f6;"></i>
+      <p>Loading...</p>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,60 @@
+<div class="stock-activity">
+  <div class="activity-header">
+    <h3>Activity Timeline</h3>
+    <span class="activity-count" *ngIf="activities && activities.length > 0">
+      {{ activities.length }} activities
+    </span>
+  </div>
+
+  <div class="activity-timeline" *ngIf="activities && activities.length > 0; else noActivities">
+    <div 
+      *ngFor="let activity of activities; let last = last" 
+      class="activity-item"
+      [class.last]="last"
+    >
+      <div class="activity-indicator">
+        <div 
+          class="activity-icon"
+          [style.background-color]="getActivityColor(activity.action)"
+        >
+          <i [class]="'pi ' + getActivityIcon(activity.action)"></i>
+        </div>
+        <div class="activity-line" *ngIf="!last"></div>
+      </div>
+      
+      <div class="activity-content">
+        <div class="activity-header-row">
+          <span class="activity-action">{{ activity.action }}</span>
+          <span class="activity-time">{{ formatTimestamp(activity.timestamp) }}</span>
+        </div>
+        
+        <div class="activity-description">
+          {{ activity.description }}
+        </div>
+
+        <div class="activity-user">
+          <i class="pi pi-user"></i>
+          <span>{{ activity.userName }}</span>
+        </div>
+
+        <div class="activity-metadata" *ngIf="activity.metadata">
+          <div class="metadata-item" *ngFor="let item of activity.metadata | keyvalue">
+            <span class="metadata-key">{{ item.key }}:</span>
+            <span class="metadata-value">{{ item.value }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noActivities>
+    <app-empty-state
+      *ngIf="!loading"
+      icon="pi pi-clock"
+      message="No activity yet"
+      description="Activity history will appear here"
+    ></app-empty-state>
+  </ng-template>
+
+  <app-skeleton-loader *ngIf="loading" [rows]="5" type="card"></app-skeleton-loader>
+</div>

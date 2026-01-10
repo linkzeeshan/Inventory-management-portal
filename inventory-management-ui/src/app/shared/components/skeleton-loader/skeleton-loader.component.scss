@@ -1,0 +1,33 @@
+@import 'styles/variables';
+
+.skeleton-loader {
+  padding: $spacing-4;
+}
+
+.skeleton-table {
+  .skeleton-row {
+    margin-bottom: $spacing-3;
+  }
+}
+
+.skeleton-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: $spacing-4;
+
+  .skeleton-card {
+    background: $color-white;
+    border-radius: $border-radius-base;
+    overflow: hidden;
+  }
+}
+
+.skeleton-form {
+  .skeleton-field {
+    margin-bottom: $spacing-4;
+
+    .skeleton-label {
+      margin-bottom: $spacing-2;
+    }
+  }
+}

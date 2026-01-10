@@ -1,0 +1,38 @@
+@import 'styles/variables';
+
+.invoices-page {
+  padding: $spacing-6;
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-6;
+
+    .header-content {
+      h1 {
+        font-size: $font-size-3xl;
+        font-weight: $font-weight-bold;
+        color: $text-primary;
+        margin: 0 0 $spacing-2 0;
+        display: flex;
+        align-items: center;
+        gap: $spacing-3;
+
+        i {
+          color: $color-primary;
+        }
+      }
+
+      p {
+        color: $text-secondary;
+        margin: 0;
+      }
+    }
+  }
+
+  .filter-controls {
+    display: flex;
+    gap: $spacing-3;
+  }
+}

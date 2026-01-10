@@ -1,0 +1,105 @@
+<div class="stock-detail" *ngIf="stockLot">
+  <!-- Stock Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card initial">
+      <div class="card-icon">
+        <i class="pi pi-inbox"></i>
+      </div>
+      <div class="card-content">
+        <div class="card-label">Initial Balance</div>
+        <div class="card-value">{{ stockLot.initialBalance | number }}</div>
+      </div>
+    </div>
+
+    <div class="summary-card sold">
+      <div class="card-icon">
+        <i class="pi pi-shopping-cart"></i>
+      </div>
+      <div class="card-content">
+        <div class="card-label">Sold</div>
+        <div class="card-value">{{ stockLot.quantitySold | number }}</div>
+      </div>
+    </div>
+
+    <div class="summary-card inhand">
+      <div class="card-icon">
+        <i class="pi pi-check-circle"></i>
+      </div>
+      <div class="card-content">
+        <div class="card-label">In Hand</div>
+        <div class="card-value">{{ stockLot.inHandQuantity | number }}</div>
+        <div class="card-percentage">{{ availablePercentage }}% available</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Utilization Progress -->
+  <div class="utilization-section">
+    <h3>Stock Utilization</h3>
+    <div class="progress-info">
+      <span>{{ utilizationPercentage }}% utilized</span>
+      <span>{{ stockLot.inHandQuantity | number }} / {{ stockLot.initialBalance | number }} remaining</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill sold" [style.width.%]="(stockLot.quantitySold / stockLot.initialBalance) * 100"></div>
+    </div>
+    <div class="progress-legend">
+      <div class="legend-item">
+        <span class="legend-color sold"></span>
+        <span>Sold ({{ stockLot.quantitySold | number }})</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-color available"></span>
+        <span>Available ({{ stockLot.inHandQuantity | number }})</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Basic Information -->
+  <app-form-layout title="Lot Information" [showCard]="false">
+    <div class="detail-field">
+      <label>Lot Number</label>
+      <div class="field-value">{{ stockLot.lotNo }}</div>
+    </div>
+
+    <div class="detail-field">
+      <label>Godown</label>
+      <div class="field-value">{{ stockLot.godownName }}</div>
+    </div>
+
+    <div class="detail-field">
+      <label>Item</label>
+      <div class="field-value">{{ stockLot.itemName }}</div>
+    </div>
+
+    <div class="detail-field">
+      <label>Entry Date</label>
+      <div class="field-value">{{ stockLot.entryDate | date:'MMM dd, yyyy' }}</div>
+    </div>
+
+    <div class="detail-field full-width" *ngIf="stockLot.comments">
+      <label>Comments</label>
+      <div class="field-value">{{ stockLot.comments }}</div>
+    </div>
+  </app-form-layout>
+
+  <!-- Metadata -->
+  <div class="metadata">
+    <div class="meta-item">
+      <i class="pi pi-calendar"></i>
+      <span>Created: {{ stockLot.createdAt | date:'MMM dd, yyyy HH:mm' }}</span>
+    </div>
+    <div class="meta-item" *ngIf="stockLot.updatedAt">
+      <i class="pi pi-refresh"></i>
+      <span>Updated: {{ stockLot.updatedAt | date:'MMM dd, yyyy HH:mm' }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="empty-detail" *ngIf="!stockLot">
+  <app-empty-state
+    icon="pi pi-inbox"
+    message="No stock lot selected"
+    description="Select a stock lot from the list to view details"
+  ></app-empty-state>
+</div>

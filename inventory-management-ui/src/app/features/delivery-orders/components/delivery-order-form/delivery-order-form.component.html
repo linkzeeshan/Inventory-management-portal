@@ -1,0 +1,297 @@
+<div class="do-form-container">
+  <!-- Modern Header with Icon -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <i class="pi pi-truck"></i>
+      </div>
+      <div class="header-text">
+        <h1>{{ isEditMode ? 'Edit Delivery Order' : 'New Delivery Order' }}</h1>
+        <p class="header-description">
+          {{ isEditMode ? 'Update delivery order information' : 'Issue a new delivery order from available stock' }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <form [formGroup]="doForm" (ngSubmit)="onSubmit()" class="do-form">
+    <!-- Card-based Sections -->
+    <div class="form-sections">
+      
+      <!-- Section 1: DO Information -->
+      <div class="form-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="pi pi-file"></i>
+          </div>
+          <h3>DO Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <!-- DO Number (Auto-generated, readonly) -->
+            <div class="form-field">
+              <label for="doNumber">DO Number</label>
+              <input 
+                pInputText 
+                id="doNumber" 
+                formControlName="doNumber"
+                readonly
+              />
+              <small class="field-hint">Auto-generated</small>
+            </div>
+
+            <!-- DO Date -->
+            <div class="form-field">
+              <label for="doDate">DO Date <span class="required">*</span></label>
+              <p-calendar 
+                inputId="doDate"
+                formControlName="doDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                [class.p-invalid]="isFieldInvalid('doDate')"
+              ></p-calendar>
+              <small class="p-error" *ngIf="isFieldInvalid('doDate')">
+                {{ getFieldError('doDate') }}
+              </small>
+            </div>
+
+            <!-- Validity Days -->
+            <div class="form-field">
+              <label for="validityDays">Validity (Days) <span class="required">*</span></label>
+              <p-inputNumber
+                inputId="validityDays"
+                formControlName="validityDays"
+                [min]="1"
+                [max]="365"
+                [showButtons]="true"
+                placeholder="5"
+                [class.p-invalid]="isFieldInvalid('validityDays')"
+              ></p-inputNumber>
+              <small class="p-error" *ngIf="isFieldInvalid('validityDays')">
+                {{ getFieldError('validityDays') }}
+              </small>
+              <small class="field-hint">Default: 5 days</small>
+            </div>
+
+            <!-- Validity Date (Computed, readonly) -->
+            <div class="form-field">
+              <label for="validityDate">Valid Until</label>
+              <p-calendar 
+                inputId="validityDate"
+                formControlName="validityDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                [disabled]="true"
+              ></p-calendar>
+              <small class="field-hint">Auto-calculated</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Party & Stock Information -->
+      <div class="form-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="pi pi-users"></i>
+          </div>
+          <h3>Party & Stock Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <!-- Buyer -->
+            <div class="form-field">
+              <label for="buyer">Buyer <span class="required">*</span></label>
+              <p-dropdown
+                inputId="buyer"
+                formControlName="buyerId"
+                [options]="buyerOptions"
+                placeholder="Select Buyer"
+                [class.p-invalid]="isFieldInvalid('buyerId')"
+                [showClear]="true"
+                [filter]="true"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('buyerId')">
+                {{ getFieldError('buyerId') }}
+              </small>
+            </div>
+
+            <!-- Broker -->
+            <div class="form-field">
+              <label for="broker">Broker</label>
+              <p-dropdown
+                inputId="broker"
+                formControlName="brokerId"
+                [options]="brokerOptions"
+                placeholder="No Broker"
+                [showClear]="true"
+                [filter]="true"
+              ></p-dropdown>
+            </div>
+
+            <!-- Godown -->
+            <div class="form-field">
+              <label for="godown">Godown <span class="required">*</span></label>
+              <p-dropdown
+                inputId="godown"
+                formControlName="godownId"
+                [options]="godownOptions"
+                placeholder="Select Godown"
+                [class.p-invalid]="isFieldInvalid('godownId')"
+                [showClear]="true"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('godownId')">
+                {{ getFieldError('godownId') }}
+              </small>
+            </div>
+
+            <!-- Item -->
+            <div class="form-field">
+              <label for="item">Item <span class="required">*</span></label>
+              <p-dropdown
+                inputId="item"
+                formControlName="itemId"
+                [options]="itemOptions"
+                placeholder="Select Item"
+                [class.p-invalid]="isFieldInvalid('itemId')"
+                [showClear]="true"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('itemId')">
+                {{ getFieldError('itemId') }}
+              </small>
+            </div>
+
+            <!-- Lot No (Filtered by Item/Godown) -->
+            <div class="form-field full-width">
+              <label for="lot">Lot No <span class="required">*</span></label>
+              <p-dropdown
+                inputId="lot"
+                formControlName="lotId"
+                [options]="lotOptions"
+                placeholder="Select Lot (filtered by Item & Godown)"
+                [class.p-invalid]="isFieldInvalid('lotId')"
+                [showClear]="true"
+                [disabled]="!doForm.get('itemId')?.value || !doForm.get('godownId')?.value"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('lotId')">
+                {{ getFieldError('lotId') }}
+              </small>
+              <small class="field-hint" *ngIf="!doForm.get('itemId')?.value || !doForm.get('godownId')?.value">
+                Please select Item and Godown first
+              </small>
+            </div>
+
+            <!-- Stock Availability Display -->
+            <div class="form-field full-width availability-display" *ngIf="showLotDetails">
+              <div class="availability-card">
+                <div class="availability-header">
+                  <i class="pi pi-info-circle"></i>
+                  <span>Stock Availability</span>
+                </div>
+                <div class="availability-content">
+                  <div class="availability-item">
+                    <span class="label">Lot No:</span>
+                    <span class="value">{{ selectedLot.lotNo }}</span>
+                  </div>
+                  <div class="availability-item highlight">
+                    <span class="label">Available Now:</span>
+                    <span class="value available">{{ availableQuantity | number }}</span>
+                  </div>
+                  <div class="availability-item">
+                    <span class="label">Packing:</span>
+                    <span class="value">{{ selectedLot.packing || 'N/A' }}</span>
+                  </div>
+                  <div class="availability-item">
+                    <span class="label">Rate:</span>
+                    <span class="value">{{ selectedLot.rate | currency:'PKR':'symbol':'1.2-2' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Quantity & Weight -->
+      <div class="form-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="pi pi-chart-bar"></i>
+          </div>
+          <h3>Quantity & Weight</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <!-- Quantity -->
+            <div class="form-field">
+              <label for="quantity">Quantity <span class="required">*</span></label>
+              <p-inputNumber
+                inputId="quantity"
+                formControlName="quantity"
+                mode="decimal"
+                [minFractionDigits]="0"
+                [maxFractionDigits]="2"
+                [min]="1"
+                [max]="availableQuantity"
+                placeholder="0"
+                [class.p-invalid]="isFieldInvalid('quantity')"
+              ></p-inputNumber>
+              <small class="p-error" *ngIf="isFieldInvalid('quantity')">
+                {{ getFieldError('quantity') }}
+              </small>
+              <small class="field-hint success" *ngIf="showLotDetails && !isFieldInvalid('quantity')">
+                Available: {{ availableQuantity | number }}
+              </small>
+            </div>
+
+            <!-- Weight Option -->
+            <div class="form-field">
+              <label for="weightOption">Weight Option</label>
+              <p-dropdown
+                inputId="weightOption"
+                formControlName="weightOption"
+                [options]="weightOptions"
+                placeholder="Not Specified"
+                [showClear]="true"
+              ></p-dropdown>
+              <small class="field-hint">Chota Kanta / Bara Kanta / Blank</small>
+            </div>
+
+            <!-- Remarks -->
+            <div class="form-field full-width">
+              <label for="remarks">Remarks</label>
+              <textarea 
+                pInputTextarea
+                id="remarks"
+                formControlName="remarks"
+                placeholder="Enter any additional comments or notes"
+                rows="3"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button 
+        pButton 
+        type="button"
+        label="Cancel" 
+        icon="pi pi-times"
+        class="p-button-outlined p-button-secondary"
+        (click)="onCancel()"
+      ></button>
+      <button 
+        pButton 
+        type="submit"
+        [label]="isEditMode ? 'Update Delivery Order' : 'Create Delivery Order'"
+        icon="pi pi-check"
+        class="p-button-primary"
+        [disabled]="!canSubmit"
+        [loading]="isSubmitting"
+      ></button>
+    </div>
+  </form>
+</div>

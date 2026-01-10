@@ -1,0 +1,510 @@
+<div class="bookings-page">
+  <!-- Top Bar -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">
+        <i class="pi pi-calendar"></i>
+        Bookings
+      </h1>
+    </div>
+    <div class="header-right">
+      <!-- Secondary Actions -->
+      <button 
+        pButton 
+        icon="pi pi-download" 
+        label="Export"
+        [text]="true"
+        (click)="onExport()"
+        pTooltip="Export to Excel"
+      ></button>
+      
+      <button 
+        pButton 
+        icon="pi pi-cog" 
+        [text]="true"
+        (click)="toggleColumnConfig()"
+        pTooltip="Column Settings"
+      ></button>
+      
+      <button 
+        pButton 
+        icon="pi pi-bookmark" 
+        [text]="true"
+        (click)="toggleSavedViews()"
+        pTooltip="Saved Views"
+      ></button>
+      
+      <!-- Primary Action -->
+      <button 
+        pButton 
+        label="New Booking" 
+        icon="pi pi-plus" 
+        (click)="onCreateBooking()"
+        class="p-button-primary"
+      ></button>
+    </div>
+  </div>
+
+  <!-- Search and Filter Bar -->
+  <div class="filter-section">
+    <div class="search-bar">
+      <span class="p-input-icon-left search-input-wrapper">
+        <i class="pi pi-search"></i>
+        <input 
+          type="text" 
+          pInputText 
+          [(ngModel)]="searchText"
+          (ngModelChange)="onSearchChange($event)"
+          placeholder="Search by BL Number, Invoice, Container, Party, Company..."
+          class="search-input"
+        />
+        <i 
+          *ngIf="searchText" 
+          class="pi pi-times clear-search" 
+          (click)="onSearchClear()"
+        ></i>
+      </span>
+      
+      <button 
+        pButton 
+        icon="pi pi-filter" 
+        [label]="showFilters ? 'Hide Filters' : 'Filters'"
+        [text]="true"
+        (click)="toggleFilters()"
+      ></button>
+      
+      <button 
+        *ngIf="hasActiveFilters()"
+        pButton 
+        label="Clear All" 
+        icon="pi pi-filter-slash"
+        [text]="true"
+        (click)="onFilterClear()"
+        class="clear-filters-btn"
+      ></button>
+    </div>
+
+    <!-- Advanced Filters Panel -->
+    <div class="filters-panel" *ngIf="showFilters">
+      <div class="filters-grid">
+        <div class="filter-item">
+          <label>Booking Date Range</label>
+          <p-calendar 
+            [(ngModel)]="currentFilters.bookingDateFrom"
+            [showIcon]="true"
+            placeholder="From Date"
+            dateFormat="yy-mm-dd"
+          ></p-calendar>
+          <p-calendar 
+            [(ngModel)]="currentFilters.bookingDateTo"
+            [showIcon]="true"
+            placeholder="To Date"
+            dateFormat="yy-mm-dd"
+          ></p-calendar>
+        </div>
+
+        <div class="filter-item">
+          <label>Arrival Date Range</label>
+          <p-calendar 
+            [(ngModel)]="currentFilters.arrivalDateFrom"
+            [showIcon]="true"
+            placeholder="From Date"
+            dateFormat="yy-mm-dd"
+          ></p-calendar>
+          <p-calendar 
+            [(ngModel)]="currentFilters.arrivalDateTo"
+            [showIcon]="true"
+            placeholder="To Date"
+            dateFormat="yy-mm-dd"
+          ></p-calendar>
+        </div>
+
+        <div class="filter-item">
+          <label>Company</label>
+          <p-dropdown 
+            [(ngModel)]="currentFilters.companyId"
+            [options]="companyOptions"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Select Company"
+            [showClear]="true"
+            [filter]="true"
+          ></p-dropdown>
+        </div>
+
+        <div class="filter-item">
+          <label>Party</label>
+          <p-dropdown 
+            [(ngModel)]="currentFilters.partyId"
+            [options]="partyOptions"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Select Party"
+            [showClear]="true"
+            [filter]="true"
+          ></p-dropdown>
+        </div>
+
+        <div class="filter-item">
+          <label>Country</label>
+          <p-dropdown 
+            [(ngModel)]="currentFilters.countryId"
+            [options]="countryOptions"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Select Country"
+            [showClear]="true"
+            [filter]="true"
+          ></p-dropdown>
+        </div>
+
+        <div class="filter-item">
+          <label>Shipping Line</label>
+          <input 
+            type="text" 
+            pInputText 
+            [(ngModel)]="currentFilters.shippingLine"
+            placeholder="Enter Shipping Line"
+          />
+        </div>
+
+        <div class="filter-item">
+          <label>Agent</label>
+          <p-dropdown 
+            [(ngModel)]="currentFilters.agentId"
+            [options]="agentOptions"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Select Agent"
+            [showClear]="true"
+            [filter]="true"
+          ></p-dropdown>
+        </div>
+
+        <div class="filter-item">
+          <label>Bank</label>
+          <p-dropdown 
+            [(ngModel)]="currentFilters.bankId"
+            [options]="bankOptions"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Select Bank"
+            [showClear]="true"
+            [filter]="true"
+          ></p-dropdown>
+        </div>
+      </div>
+
+      <div class="filters-actions">
+        <button 
+          pButton 
+          label="Apply Filters" 
+          icon="pi pi-check"
+          (click)="onFilterApply(currentFilters)"
+          class="p-button-primary"
+        ></button>
+        <button 
+          pButton 
+          label="Clear" 
+          icon="pi pi-times"
+          (click)="onFilterClear()"
+          [text]="true"
+        ></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Tabs -->
+  <div class="status-tabs">
+    <div class="tabs-container">
+      <button 
+        *ngFor="let tab of statusTabs"
+        class="status-tab"
+        [class.active]="(activeStatusTab$ | async) === tab.value"
+        (click)="onStatusTabChange(tab.value)"
+      >
+        <span class="tab-label">{{ tab.label }}</span>
+        <span class="tab-count" *ngIf="tab.count">{{ tab.count }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bookings Table -->
+  <div class="table-container">
+    <p-table 
+      #dt
+      [value]="(bookings$ | async) || []"
+      [columns]="(columns$ | async) || []"
+      [loading]="(loading$ | async) || false"
+      [lazy]="true"
+      [paginator]="true"
+      [rows]="pageSize"
+      [totalRecords]="(totalRecords$ | async) || 0"
+      [rowsPerPageOptions]="pageSizeOptions"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} bookings"
+      [rowHover]="true"
+      [responsive]="true"
+      styleClass="p-datatable-gridlines p-datatable-striped"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+    >
+      <!-- Table Header -->
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          <th 
+            *ngFor="let col of columns" 
+            [pSortableColumn]="col.sortable ? col.field : null"
+            [style.width]="col.width"
+            [hidden]="!col.visible"
+            [class.sticky-column]="col.field === 'number'"
+          >
+            {{ col.header }}
+            <p-sortIcon *ngIf="col.sortable" [field]="col.field"></p-sortIcon>
+          </th>
+          <th style="width: 100px" class="actions-column">Actions</th>
+        </tr>
+      </ng-template>
+
+      <!-- Table Body -->
+      <ng-template pTemplate="body" let-booking let-columns="columns">
+        <tr 
+          class="booking-row"
+          (click)="onRowClick(booking)"
+        >
+          <!-- Dynamic Columns -->
+          <td 
+            *ngFor="let col of columns" 
+            [hidden]="!col.visible"
+            [class.sticky-column]="col.field === 'number'"
+            [class.number-column]="col.type === 'number' || col.type === 'currency'"
+          >
+            <!-- Number (Booking #) -->
+            <span *ngIf="col.field === 'number'" class="booking-number">
+              {{ booking[col.field] }}
+            </span>
+
+            <!-- Status Badge -->
+            <p-tag 
+              *ngIf="col.field === 'status'" 
+              [value]="getStatusLabel(booking.status)"
+              [severity]="getStatusSeverity(booking.status)"
+            ></p-tag>
+
+            <!-- Date Fields -->
+            <span *ngIf="col.type === 'date' && col.field !== 'status'">
+              {{ formatDate(booking[col.field]) }}
+            </span>
+
+            <!-- Currency Fields -->
+            <span *ngIf="col.type === 'currency'">
+              {{ formatCurrency(booking[col.field]) }}
+            </span>
+
+            <!-- Number Fields -->
+            <span *ngIf="col.type === 'number'">
+              {{ booking[col.field] | number }}
+            </span>
+
+            <!-- Text Fields -->
+            <span *ngIf="!col.type || col.type === 'text'">
+              {{ booking[col.field] || '-' }}
+            </span>
+          </td>
+
+          <!-- Actions Column -->
+          <td class="actions-column">
+            <button 
+              pButton 
+              icon="pi pi-ellipsis-v" 
+              [text]="true"
+              [rounded]="true"
+              (click)="$event.stopPropagation()"
+              [pTooltip]="'Actions'"
+              #menuButton
+            ></button>
+            <p-menu 
+              #menu 
+              [popup]="true" 
+              [model]="getRowMenuItems(booking)"
+            ></p-menu>
+          </td>
+        </tr>
+      </ng-template>
+
+      <!-- Empty State -->
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td [attr.colspan]="((columns$ | async)?.length || 0) + 1" class="empty-state">
+            <div class="empty-content">
+              <i class="pi pi-inbox empty-icon"></i>
+              <h3>No bookings found</h3>
+              <p>Try adjusting your search or filters</p>
+              <button 
+                pButton 
+                label="Create New Booking" 
+                icon="pi pi-plus"
+                (click)="onCreateBooking()"
+                class="p-button-primary"
+              ></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <!-- Loading Template -->
+      <ng-template pTemplate="loadingbody">
+        <tr *ngFor="let i of [1,2,3,4,5]">
+          <td *ngFor="let col of (columns$ | async)" [hidden]="!col.visible">
+            <p-skeleton></p-skeleton>
+          </td>
+          <td>
+            <p-skeleton width="2rem" height="2rem"></p-skeleton>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <!-- Mobile Card View (shown on mobile) -->
+  <div class="mobile-cards" *ngIf="isMobile">
+    <div 
+      *ngFor="let booking of (bookings$ | async); trackBy: trackByBookingId"
+      class="booking-card"
+      (click)="onRowClick(booking)"
+    >
+      <div class="card-header">
+        <span class="booking-number">{{ booking.number }}</span>
+        <p-tag 
+          [value]="getStatusLabel(booking.status)"
+          [severity]="getStatusSeverity(booking.status)"
+        ></p-tag>
+      </div>
+      <div class="card-body">
+        <div class="card-row">
+          <span class="label">Company:</span>
+          <span class="value">{{ booking.companyName }}</span>
+        </div>
+        <div class="card-row">
+          <span class="label">Party:</span>
+          <span class="value">{{ booking.partyName }}</span>
+        </div>
+        <div class="card-row">
+          <span class="label">Booking Date:</span>
+          <span class="value">{{ formatDate(booking.bookingDate) }}</span>
+        </div>
+        <div class="card-row">
+          <span class="label">BL Number:</span>
+          <span class="value">{{ booking.blNumber }}</span>
+        </div>
+        <div class="card-row">
+          <span class="label">Container:</span>
+          <span class="value">{{ booking.containerNumber }}</span>
+        </div>
+        <div class="card-row">
+          <span class="label">Total Amount:</span>
+          <span class="value">{{ formatCurrency(booking.totalAmount) }}</span>
+        </div>
+      </div>
+      <div class="card-actions">
+        <button 
+          pButton 
+          icon="pi pi-ellipsis-h" 
+          [text]="true"
+          (click)="$event.stopPropagation()"
+        ></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Column Configuration Sidebar -->
+  <p-sidebar 
+    [(visible)]="showColumnConfig" 
+    position="right"
+    [style]="{width: '350px'}"
+  >
+    <ng-template pTemplate="header">
+      <h3>Column Settings</h3>
+    </ng-template>
+    
+    <div class="column-config-content">
+      <p class="config-description">Show/hide and reorder columns</p>
+      
+      <div class="column-list">
+        <div 
+          *ngFor="let col of (columns$ | async)"
+          class="column-item"
+        >
+          <p-checkbox 
+            [(ngModel)]="col.visible"
+            [binary]="true"
+            [inputId]="col.field"
+          ></p-checkbox>
+          <label [for]="col.field">{{ col.header }}</label>
+        </div>
+      </div>
+
+      <div class="config-actions">
+        <button 
+          pButton 
+          label="Reset to Default" 
+          icon="pi pi-refresh"
+          (click)="onColumnConfigReset()"
+          [text]="true"
+        ></button>
+      </div>
+    </div>
+  </p-sidebar>
+
+  <!-- Saved Views Sidebar -->
+  <p-sidebar 
+    [(visible)]="showSavedViews" 
+    position="right"
+    [style]="{width: '350px'}"
+  >
+    <ng-template pTemplate="header">
+      <h3>Saved Views</h3>
+    </ng-template>
+    
+    <div class="saved-views-content">
+      <div class="view-list">
+        <div 
+          *ngFor="let view of (savedViews$ | async)"
+          class="view-item"
+          (click)="onApplySavedView(view)"
+        >
+          <div class="view-info">
+            <i class="pi pi-bookmark"></i>
+            <span class="view-name">{{ view.name }}</span>
+            <span *ngIf="view.isDefault" class="default-badge">Default</span>
+          </div>
+          <button 
+            pButton 
+            icon="pi pi-trash" 
+            [text]="true"
+            [rounded]="true"
+            severity="danger"
+            (click)="$event.stopPropagation(); onDeleteSavedView(view.id)"
+          ></button>
+        </div>
+      </div>
+
+      <div class="save-current-view">
+        <h4>Save Current View</h4>
+        <input 
+          type="text" 
+          pInputText 
+          placeholder="View name"
+          #viewNameInput
+        />
+        <button 
+          pButton 
+          label="Save" 
+          icon="pi pi-save"
+          (click)="onSaveCurrentView(viewNameInput.value); viewNameInput.value = ''"
+          class="p-button-primary"
+        ></button>
+      </div>
+    </div>
+  </p-sidebar>
+</div>

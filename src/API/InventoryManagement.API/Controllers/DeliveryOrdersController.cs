@@ -77,7 +77,7 @@ public class DeliveryOrdersController : ControllerBase
         if (!result.IsSuccess)
             return BadRequest(ApiResponse<object>.ErrorResponse(result.Message!));
 
-        return Ok(ApiResponse<object>.SuccessResponse(null, result.Message));
+        return Ok(ApiResponse<object>.SuccessResponse(new { }, result.Message));
     }
 
     [HttpGet("stock/{stockLotId}/available")]

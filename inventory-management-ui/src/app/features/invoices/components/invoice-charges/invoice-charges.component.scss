@@ -1,0 +1,45 @@
+@import 'styles/variables';
+
+.invoice-charges {
+  padding: $spacing-4;
+
+  h3 {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+    margin: 0 0 $spacing-4 0;
+    padding-bottom: $spacing-3;
+    border-bottom: 1px solid $border-color;
+  }
+
+  .charges-list {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3;
+  }
+
+  .charge-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: $spacing-3;
+    background: $bg-secondary;
+    border-radius: $border-radius-base;
+
+    .charge-name {
+      font-weight: $font-weight-medium;
+      color: $text-primary;
+    }
+
+    .charge-amount {
+      font-weight: $font-weight-semibold;
+      color: $color-primary;
+    }
+  }
+
+  .empty-state {
+    padding: $spacing-8;
+    text-align: center;
+    color: $text-muted;
+  }
+}

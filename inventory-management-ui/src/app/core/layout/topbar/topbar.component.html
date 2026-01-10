@@ -1,0 +1,63 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button 
+      class="menu-toggle"
+      (click)="onToggleSidebar()"
+      pButton
+      icon="pi pi-bars"
+      [rounded]="true"
+      [text]="true"
+    ></button>
+    
+    <h1 class="page-title">{{ pageTitle }}</h1>
+  </div>
+
+  <div class="topbar-right">
+    <button 
+      class="action-btn"
+      pButton
+      label="New"
+      icon="pi pi-plus"
+      [rounded]="true"
+    ></button>
+
+    <div class="user-menu">
+      <button 
+        class="user-menu-trigger"
+        pButton
+        [text]="true"
+        [rounded]="true"
+      >
+        <div class="user-avatar">
+          <i class="pi pi-user"></i>
+        </div>
+        <span class="user-name">{{ currentUser?.fullName }}</span>
+        <i class="pi pi-chevron-down"></i>
+      </button>
+      
+      <div class="user-menu-dropdown">
+        <ul>
+          <li>
+            <a>
+              <i class="pi pi-user"></i>
+              <span>Profile</span>
+            </a>
+          </li>
+          <li>
+            <a>
+              <i class="pi pi-cog"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+          <li class="divider"></li>
+          <li>
+            <a (click)="onLogout()">
+              <i class="pi pi-sign-out"></i>
+              <span>Logout</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,759 @@
+<div class="booking-form-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <button 
+        pButton 
+        icon="pi pi-arrow-left" 
+        [text]="true"
+        (click)="onCancel()"
+        class="back-button"
+      ></button>
+      <h1 class="page-title">
+        {{ isEditMode ? 'Edit Booking' : 'New Booking' }}
+      </h1>
+    </div>
+    <div class="header-right">
+      <button 
+        pButton 
+        label="Cancel" 
+        icon="pi pi-times"
+        [text]="true"
+        (click)="onCancel()"
+      ></button>
+      <button 
+        pButton 
+        label="Save" 
+        icon="pi pi-check"
+        [loading]="(loading$ | async) || false"
+        [disabled]="bookingForm.invalid"
+        (click)="onSubmit()"
+        class="p-button-primary"
+      ></button>
+    </div>
+  </div>
+
+  <!-- Form Content -->
+  <div class="form-content">
+    <form [formGroup]="bookingForm">
+      <!-- Desktop: Two Column Layout -->
+      <div class="form-grid" *ngIf="!isMobile">
+        <!-- Section A: Basic Information -->
+        <div class="form-section">
+          <h3 class="section-title">Basic Information</h3>
+          <div class="section-content">
+            <div class="form-field">
+              <label for="companyId">Company *</label>
+              <p-dropdown
+                id="companyId"
+                formControlName="companyId"
+                [options]="companyOptions"
+                optionLabel="name"
+                optionValue="id"
+                placeholder="Select Company"
+                [filter]="true"
+                [showClear]="true"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('companyId')">
+                {{ getFieldError('companyId') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="shippingLine">Shipping Line *</label>
+              <input
+                pInputText
+                id="shippingLine"
+                formControlName="shippingLine"
+                placeholder="Enter Shipping Line"
+              />
+              <small class="p-error" *ngIf="isFieldInvalid('shippingLine')">
+                {{ getFieldError('shippingLine') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="countryId">Country *</label>
+              <p-dropdown
+                id="countryId"
+                formControlName="countryId"
+                [options]="countryOptions"
+                optionLabel="name"
+                optionValue="id"
+                placeholder="Select Country"
+                [filter]="true"
+                [showClear]="true"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('countryId')">
+                {{ getFieldError('countryId') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="partyId">Party *</label>
+              <p-dropdown
+                id="partyId"
+                formControlName="partyId"
+                [options]="partyOptions"
+                optionLabel="name"
+                optionValue="id"
+                placeholder="Select Party"
+                [filter]="true"
+                [showClear]="true"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('partyId')">
+                {{ getFieldError('partyId') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="bookingFor">Booking For *</label>
+              <p-dropdown
+                id="bookingFor"
+                formControlName="bookingFor"
+                [options]="bookingForOptions"
+                placeholder="Select Type"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('bookingFor')">
+                {{ getFieldError('bookingFor') }}
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section B: Shipment/Container Details -->
+        <div class="form-section">
+          <h3 class="section-title">Shipment & Container Details</h3>
+          <div class="section-content">
+            <div class="form-field">
+              <label for="blNumber">BL Number *</label>
+              <input
+                pInputText
+                id="blNumber"
+                formControlName="blNumber"
+                placeholder="Enter BL Number"
+              />
+              <small class="p-error" *ngIf="isFieldInvalid('blNumber')">
+                {{ getFieldError('blNumber') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="blDate">BL Date</label>
+              <p-calendar
+                id="blDate"
+                formControlName="blDate"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+              ></p-calendar>
+            </div>
+
+            <div class="form-field">
+              <label for="invoiceNumber">Invoice Number *</label>
+              <input
+                pInputText
+                id="invoiceNumber"
+                formControlName="invoiceNumber"
+                placeholder="Enter Invoice Number"
+              />
+              <small class="p-error" *ngIf="isFieldInvalid('invoiceNumber')">
+                {{ getFieldError('invoiceNumber') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="invoiceDate">Invoice Date</label>
+              <p-calendar
+                id="invoiceDate"
+                formControlName="invoiceDate"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+              ></p-calendar>
+            </div>
+
+            <div class="form-field">
+              <label for="containerNumber">Container Number *</label>
+              <input
+                pInputText
+                id="containerNumber"
+                formControlName="containerNumber"
+                placeholder="Enter Container Number"
+              />
+              <small class="p-error" *ngIf="isFieldInvalid('containerNumber')">
+                {{ getFieldError('containerNumber') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="containerSize">Container Size</label>
+              <input
+                pInputText
+                id="containerSize"
+                formControlName="containerSize"
+                placeholder="e.g., 20ft, 40ft"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="sealNumber">Seal Number</label>
+              <input
+                pInputText
+                id="sealNumber"
+                formControlName="sealNumber"
+                placeholder="Enter Seal Number"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="bookingDate">Booking Date *</label>
+              <p-calendar
+                id="bookingDate"
+                formControlName="bookingDate"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+              ></p-calendar>
+              <small class="p-error" *ngIf="isFieldInvalid('bookingDate')">
+                {{ getFieldError('bookingDate') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="arrivalDate">Arrival Date</label>
+              <p-calendar
+                id="arrivalDate"
+                formControlName="arrivalDate"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+              ></p-calendar>
+            </div>
+
+            <div class="form-field">
+              <label for="gateOutDate">Gate Out Date</label>
+              <p-calendar
+                id="gateOutDate"
+                formControlName="gateOutDate"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+              ></p-calendar>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section C: Commercial/Financial -->
+        <div class="form-section">
+          <h3 class="section-title">Commercial & Financial</h3>
+          <div class="section-content">
+            <div class="form-field">
+              <label for="weight">Weight (MT) *</label>
+              <input
+                pInputText
+                id="weight"
+                type="number"
+                formControlName="weight"
+                placeholder="Enter Weight"
+              />
+              <small class="p-error" *ngIf="isFieldInvalid('weight')">
+                {{ getFieldError('weight') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="price">Price per MT *</label>
+              <input
+                pInputText
+                id="price"
+                type="number"
+                formControlName="price"
+                placeholder="Enter Price"
+              />
+              <small class="p-error" *ngIf="isFieldInvalid('price')">
+                {{ getFieldError('price') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="totalAmount">Total Amount (Auto)</label>
+              <input
+                pInputText
+                id="totalAmount"
+                type="number"
+                formControlName="totalAmount"
+                [readonly]="true"
+                class="readonly-field"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="advanceAmount">Advance Amount</label>
+              <input
+                pInputText
+                id="advanceAmount"
+                type="number"
+                formControlName="advanceAmount"
+                placeholder="Enter Advance Amount"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="advancePaid">Advance Paid</label>
+              <input
+                pInputText
+                id="advancePaid"
+                type="number"
+                formControlName="advancePaid"
+                placeholder="Enter Advance Paid"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="remainingAdvance">Remaining Advance (Auto)</label>
+              <input
+                pInputText
+                id="remainingAdvance"
+                type="number"
+                formControlName="remainingAdvance"
+                [readonly]="true"
+                class="readonly-field"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="commission">Commission</label>
+              <input
+                pInputText
+                id="commission"
+                type="number"
+                formControlName="commission"
+                placeholder="Enter Commission"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section D: Document Charges -->
+        <div class="form-section">
+          <h3 class="section-title">Document Charges</h3>
+          <div class="section-content">
+            <div class="form-field">
+              <label for="docWeight">Doc Weight (MT)</label>
+              <input
+                pInputText
+                id="docWeight"
+                type="number"
+                formControlName="docWeight"
+                placeholder="Enter Doc Weight"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="docPerTonAmount">Per Ton Amount</label>
+              <input
+                pInputText
+                id="docPerTonAmount"
+                type="number"
+                formControlName="docPerTonAmount"
+                placeholder="Enter Per Ton Amount"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="docTotalAmount">Doc Total Amount (Auto)</label>
+              <input
+                pInputText
+                id="docTotalAmount"
+                type="number"
+                formControlName="docTotalAmount"
+                [readonly]="true"
+                class="readonly-field"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="agentId">Agent</label>
+              <p-dropdown
+                id="agentId"
+                formControlName="agentId"
+                [options]="agentOptions"
+                optionLabel="name"
+                optionValue="id"
+                placeholder="Select Agent"
+                [filter]="true"
+                [showClear]="true"
+              ></p-dropdown>
+            </div>
+
+            <div class="form-field">
+              <label for="bankId">Bank</label>
+              <p-dropdown
+                id="bankId"
+                formControlName="bankId"
+                [options]="bankOptions"
+                optionLabel="name"
+                optionValue="id"
+                placeholder="Select Bank"
+                [filter]="true"
+                [showClear]="true"
+              ></p-dropdown>
+            </div>
+
+            <div class="form-field">
+              <label for="ttAmount">TT Amount</label>
+              <input
+                pInputText
+                id="ttAmount"
+                type="number"
+                formControlName="ttAmount"
+                placeholder="Enter TT Amount"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="ttDate">TT Date</label>
+              <p-calendar
+                id="ttDate"
+                formControlName="ttDate"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+              ></p-calendar>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section E: Status & Remarks -->
+        <div class="form-section full-width">
+          <h3 class="section-title">Status & Additional Information</h3>
+          <div class="section-content">
+            <div class="form-field">
+              <label for="status">Status *</label>
+              <p-dropdown
+                id="status"
+                formControlName="status"
+                [options]="statusOptions"
+                placeholder="Select Status"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('status')">
+                {{ getFieldError('status') }}
+              </small>
+            </div>
+
+            <div class="form-field full-width">
+              <label for="remarks">Remarks</label>
+              <textarea
+                pInputTextarea
+                id="remarks"
+                formControlName="remarks"
+                rows="4"
+                placeholder="Enter any additional remarks or notes"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile: Accordion Layout -->
+      <p-accordion *ngIf="isMobile" [multiple]="true">
+        <!-- Section A: Basic Information -->
+        <p-accordionTab header="Basic Information" [selected]="!sectionsCollapsed.basic">
+          <div class="mobile-section-content">
+            <div class="form-field">
+              <label for="companyId-mobile">Company *</label>
+              <p-dropdown
+                id="companyId-mobile"
+                formControlName="companyId"
+                [options]="companyOptions"
+                optionLabel="name"
+                optionValue="id"
+                placeholder="Select Company"
+                [filter]="true"
+                [showClear]="true"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('companyId')">
+                {{ getFieldError('companyId') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="shippingLine-mobile">Shipping Line *</label>
+              <input
+                pInputText
+                id="shippingLine-mobile"
+                formControlName="shippingLine"
+                placeholder="Enter Shipping Line"
+              />
+              <small class="p-error" *ngIf="isFieldInvalid('shippingLine')">
+                {{ getFieldError('shippingLine') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="countryId-mobile">Country *</label>
+              <p-dropdown
+                id="countryId-mobile"
+                formControlName="countryId"
+                [options]="countryOptions"
+                optionLabel="name"
+                optionValue="id"
+                placeholder="Select Country"
+                [filter]="true"
+                [showClear]="true"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('countryId')">
+                {{ getFieldError('countryId') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="partyId-mobile">Party *</label>
+              <p-dropdown
+                id="partyId-mobile"
+                formControlName="partyId"
+                [options]="partyOptions"
+                optionLabel="name"
+                optionValue="id"
+                placeholder="Select Party"
+                [filter]="true"
+                [showClear]="true"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('partyId')">
+                {{ getFieldError('partyId') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="bookingFor-mobile">Booking For *</label>
+              <p-dropdown
+                id="bookingFor-mobile"
+                formControlName="bookingFor"
+                [options]="bookingForOptions"
+                placeholder="Select Type"
+              ></p-dropdown>
+            </div>
+          </div>
+        </p-accordionTab>
+
+        <!-- Section B: Shipment Details -->
+        <p-accordionTab header="Shipment & Container" [selected]="!sectionsCollapsed.shipment">
+          <div class="mobile-section-content">
+            <div class="form-field">
+              <label>BL Number *</label>
+              <input pInputText formControlName="blNumber" placeholder="Enter BL Number" />
+              <small class="p-error" *ngIf="isFieldInvalid('blNumber')">
+                {{ getFieldError('blNumber') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label>BL Date</label>
+              <p-calendar formControlName="blDate" [showIcon]="true" dateFormat="yy-mm-dd"></p-calendar>
+            </div>
+
+            <div class="form-field">
+              <label>Invoice Number *</label>
+              <input pInputText formControlName="invoiceNumber" placeholder="Enter Invoice Number" />
+              <small class="p-error" *ngIf="isFieldInvalid('invoiceNumber')">
+                {{ getFieldError('invoiceNumber') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label>Invoice Date</label>
+              <p-calendar formControlName="invoiceDate" [showIcon]="true" dateFormat="yy-mm-dd"></p-calendar>
+            </div>
+
+            <div class="form-field">
+              <label>Container Number *</label>
+              <input pInputText formControlName="containerNumber" placeholder="Enter Container Number" />
+              <small class="p-error" *ngIf="isFieldInvalid('containerNumber')">
+                {{ getFieldError('containerNumber') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label>Container Size</label>
+              <input pInputText formControlName="containerSize" placeholder="e.g., 20ft, 40ft" />
+            </div>
+
+            <div class="form-field">
+              <label>Seal Number</label>
+              <input pInputText formControlName="sealNumber" placeholder="Enter Seal Number" />
+            </div>
+
+            <div class="form-field">
+              <label>Booking Date *</label>
+              <p-calendar formControlName="bookingDate" [showIcon]="true" dateFormat="yy-mm-dd"></p-calendar>
+              <small class="p-error" *ngIf="isFieldInvalid('bookingDate')">
+                {{ getFieldError('bookingDate') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label>Arrival Date</label>
+              <p-calendar formControlName="arrivalDate" [showIcon]="true" dateFormat="yy-mm-dd"></p-calendar>
+            </div>
+
+            <div class="form-field">
+              <label>Gate Out Date</label>
+              <p-calendar formControlName="gateOutDate" [showIcon]="true" dateFormat="yy-mm-dd"></p-calendar>
+            </div>
+          </div>
+        </p-accordionTab>
+
+        <!-- Section C: Commercial -->
+        <p-accordionTab header="Commercial & Financial" [selected]="!sectionsCollapsed.commercial">
+          <div class="mobile-section-content">
+            <div class="form-field">
+              <label>Weight (MT) *</label>
+              <input pInputText type="number" formControlName="weight" placeholder="Enter Weight" />
+              <small class="p-error" *ngIf="isFieldInvalid('weight')">
+                {{ getFieldError('weight') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label>Price per MT *</label>
+              <input pInputText type="number" formControlName="price" placeholder="Enter Price" />
+              <small class="p-error" *ngIf="isFieldInvalid('price')">
+                {{ getFieldError('price') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label>Total Amount (Auto)</label>
+              <input pInputText type="number" formControlName="totalAmount" [readonly]="true" class="readonly-field" />
+            </div>
+
+            <div class="form-field">
+              <label>Advance Amount</label>
+              <input pInputText type="number" formControlName="advanceAmount" placeholder="Enter Advance Amount" />
+            </div>
+
+            <div class="form-field">
+              <label>Advance Paid</label>
+              <input pInputText type="number" formControlName="advancePaid" placeholder="Enter Advance Paid" />
+            </div>
+
+            <div class="form-field">
+              <label>Remaining Advance (Auto)</label>
+              <input pInputText type="number" formControlName="remainingAdvance" [readonly]="true" class="readonly-field" />
+            </div>
+
+            <div class="form-field">
+              <label>Commission</label>
+              <input pInputText type="number" formControlName="commission" placeholder="Enter Commission" />
+            </div>
+          </div>
+        </p-accordionTab>
+
+        <!-- Section D: Documents -->
+        <p-accordionTab header="Document Charges" [selected]="!sectionsCollapsed.documents">
+          <div class="mobile-section-content">
+            <div class="form-field">
+              <label>Doc Weight (MT)</label>
+              <input pInputText type="number" formControlName="docWeight" placeholder="Enter Doc Weight" />
+            </div>
+
+            <div class="form-field">
+              <label>Per Ton Amount</label>
+              <input pInputText type="number" formControlName="docPerTonAmount" placeholder="Enter Per Ton Amount" />
+            </div>
+
+            <div class="form-field">
+              <label>Doc Total Amount (Auto)</label>
+              <input pInputText type="number" formControlName="docTotalAmount" [readonly]="true" class="readonly-field" />
+            </div>
+
+            <div class="form-field">
+              <label>Agent</label>
+              <p-dropdown
+                formControlName="agentId"
+                [options]="agentOptions"
+                optionLabel="name"
+                optionValue="id"
+                placeholder="Select Agent"
+                [showClear]="true"
+              ></p-dropdown>
+            </div>
+
+            <div class="form-field">
+              <label>Bank</label>
+              <p-dropdown
+                formControlName="bankId"
+                [options]="bankOptions"
+                optionLabel="name"
+                optionValue="id"
+                placeholder="Select Bank"
+                [showClear]="true"
+              ></p-dropdown>
+            </div>
+
+            <div class="form-field">
+              <label>TT Amount</label>
+              <input pInputText type="number" formControlName="ttAmount" placeholder="Enter TT Amount" />
+            </div>
+
+            <div class="form-field">
+              <label>TT Date</label>
+              <p-calendar formControlName="ttDate" [showIcon]="true" dateFormat="yy-mm-dd"></p-calendar>
+            </div>
+          </div>
+        </p-accordionTab>
+
+        <!-- Section E: Status -->
+        <p-accordionTab header="Status & Remarks" [selected]="!sectionsCollapsed.status">
+          <div class="mobile-section-content">
+            <div class="form-field">
+              <label>Status *</label>
+              <p-dropdown
+                formControlName="status"
+                [options]="statusOptions"
+                placeholder="Select Status"
+              ></p-dropdown>
+              <small class="p-error" *ngIf="isFieldInvalid('status')">
+                {{ getFieldError('status') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label>Remarks</label>
+              <textarea
+                pInputTextarea
+                formControlName="remarks"
+                rows="4"
+                placeholder="Enter any additional remarks"
+              ></textarea>
+            </div>
+          </div>
+        </p-accordionTab>
+      </p-accordion>
+    </form>
+  </div>
+
+  <!-- Sticky Footer Actions -->
+  <div class="form-footer">
+    <button 
+      pButton 
+      label="Cancel" 
+      icon="pi pi-times"
+      [text]="true"
+      (click)="onCancel()"
+    ></button>
+    <button 
+      pButton 
+      label="Save & Close" 
+      icon="pi pi-check"
+      [loading]="(loading$ | async) || false"
+      [disabled]="bookingForm.invalid"
+      (click)="onSaveAndClose()"
+      class="p-button-secondary"
+    ></button>
+    <button 
+      pButton 
+      label="Save" 
+      icon="pi pi-save"
+      [loading]="(loading$ | async) || false"
+      [disabled]="bookingForm.invalid"
+      (click)="onSubmit()"
+      class="p-button-primary"
+    ></button>
+  </div>
+</div>

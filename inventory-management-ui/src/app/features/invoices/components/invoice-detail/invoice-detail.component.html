@@ -1,0 +1,199 @@
+<div class="invoice-detail-container" *ngIf="!loading && invoice">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <button pButton 
+              icon="pi pi-arrow-left" 
+              class="p-button-text p-button-secondary"
+              (click)="goBack()">
+      </button>
+      <div class="header-text">
+        <div class="header-top">
+          <h1>Invoice {{ invoice.invoiceNumber }}</h1>
+          <p-tag [value]="invoice.paymentStatus" 
+                 [severity]="getPaymentStatusSeverity(invoice.paymentStatus)">
+          </p-tag>
+        </div>
+        <p class="header-subtitle">Invoice Date: {{ invoice.invoiceDate | date:'mediumDate' }}</p>
+      </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="header-actions">
+      <button pButton 
+              label="Download PDF" 
+              icon="pi pi-download" 
+              class="p-button-outlined"
+              (click)="downloadPDF()">
+      </button>
+      <button pButton 
+              *ngIf="invoice.paymentStatus !== 'Paid'"
+              label="Mark as Paid" 
+              icon="pi pi-check" 
+              class="p-button-success"
+              (click)="markAsPaid()">
+      </button>
+      <button pButton 
+              *ngIf="invoice.paymentStatus === 'Paid'"
+              label="Mark as Unpaid" 
+              icon="pi pi-times" 
+              class="p-button-warning"
+              (click)="markAsUnpaid()">
+      </button>
+    </div>
+  </div>
+
+  <!-- Invoice Details Grid -->
+  <div class="details-grid">
+    <!-- Invoice Information Card -->
+    <div class="detail-card">
+      <div class="card-header">
+        <div class="card-icon">
+          <i class="pi pi-file"></i>
+        </div>
+        <h3>Invoice Information</h3>
+      </div>
+      <div class="card-body">
+        <div class="info-row">
+          <span class="label">Invoice Number:</span>
+          <span class="value">{{ invoice.invoiceNumber }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Invoice Date:</span>
+          <span class="value">{{ invoice.invoiceDate | date:'mediumDate' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Buyer:</span>
+          <span class="value">{{ invoice.buyerName || 'N/A' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Payment Status:</span>
+          <span class="value">
+            <p-tag [value]="invoice.paymentStatus" 
+                   [severity]="getPaymentStatusSeverity(invoice.paymentStatus)">
+            </p-tag>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Linked Delivery Orders Card -->
+    <div class="detail-card full-width">
+      <div class="card-header">
+        <div class="card-icon">
+          <i class="pi pi-list"></i>
+        </div>
+        <h3>Linked Delivery Orders</h3>
+        <span class="badge" *ngIf="linkedDOs.length > 0">{{ linkedDOs.length }}</span>
+      </div>
+      <div class="card-body">
+        <div class="linked-dos-table" *ngIf="linkedDOs.length > 0">
+          <div class="table-header">
+            <span>DO #</span>
+            <span>Buyer</span>
+            <span>Item</span>
+            <span>Lot #</span>
+            <span>Quantity</span>
+            <span>Godown</span>
+            <span>Amount</span>
+          </div>
+          <div class="table-row" *ngFor="let doItem of linkedDOs">
+            <span>{{ doItem.doNumber }}</span>
+            <span>{{ doItem.buyerName }}</span>
+            <span>{{ doItem.itemName }}</span>
+            <span>{{ doItem.lotNo }}</span>
+            <span>{{ doItem.quantity | number }}</span>
+            <span>{{ doItem.godownName }}</span>
+            <span>{{ doItem.amount | currency:'PKR':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="table-footer">
+            <span>Subtotal:</span>
+            <span class="subtotal">{{ getSubtotal() | currency:'PKR':'symbol':'1.2-2' }}</span>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="linkedDOs.length === 0">
+          <i class="pi pi-inbox"></i>
+          <p>No linked delivery orders</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Billing Charges Card -->
+    <div class="detail-card">
+      <div class="card-header">
+        <div class="card-icon">
+          <i class="pi pi-money-bill"></i>
+        </div>
+        <h3>Billing Charges</h3>
+      </div>
+      <div class="card-body">
+        <div class="charges-list">
+          <div class="charge-item">
+            <span class="charge-label">Weight:</span>
+            <span class="charge-value">{{ getCharges().weight | currency:'PKR':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="charge-item">
+            <span class="charge-label">Tulai:</span>
+            <span class="charge-value">{{ getCharges().tulai | currency:'PKR':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="charge-item">
+            <span class="charge-label">Plastic:</span>
+            <span class="charge-value">{{ getCharges().plastic | currency:'PKR':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="charge-item">
+            <span class="charge-label">Bardana:</span>
+            <span class="charge-value">{{ getCharges().bardana | currency:'PKR':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="charge-item">
+            <span class="charge-label">Cartage:</span>
+            <span class="charge-value">{{ getCharges().cartage | currency:'PKR':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="charge-item total">
+            <span class="charge-label">Total Charges:</span>
+            <span class="charge-value">{{ getTotalCharges() | currency:'PKR':'symbol':'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invoice Total Card -->
+    <div class="detail-card">
+      <div class="card-header">
+        <div class="card-icon">
+          <i class="pi pi-calculator"></i>
+        </div>
+        <h3>Invoice Total</h3>
+      </div>
+      <div class="card-body">
+        <div class="totals-breakdown">
+          <div class="total-row">
+            <span>Subtotal (DOs):</span>
+            <span>{{ getSubtotal() | currency:'PKR':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="total-row">
+            <span>Total Charges:</span>
+            <span>{{ getTotalCharges() | currency:'PKR':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="total-row grand-total">
+            <span>Grand Total:</span>
+            <span>{{ invoice.totalAmount | currency:'PKR':'symbol':'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-container" *ngIf="loading">
+  <i class="pi pi-spin pi-spinner" style="font-size: 3rem; color: #f59e0b;"></i>
+  <p>Loading invoice details...</p>
+</div>
+
+<!-- Empty State -->
+<div class="empty-state-container" *ngIf="!loading && !invoice">
+  <i class="pi pi-file"></i>
+  <h3>Invoice Not Found</h3>
+  <p>The requested invoice could not be found.</p>
+  <button pButton label="Back to Invoices" icon="pi pi-arrow-left" (click)="goBack()"></button>
+</div>

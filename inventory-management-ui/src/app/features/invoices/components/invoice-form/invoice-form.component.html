@@ -1,0 +1,97 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="invoice-form">
+  <div class="form-grid">
+    <div class="form-field">
+      <label for="invoiceNumber">Invoice Number *</label>
+      <input
+        pInputText
+        id="invoiceNumber"
+        formControlName="invoiceNumber"
+        placeholder="Enter invoice number"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="invoiceDate">Invoice Date *</label>
+      <p-calendar
+        inputId="invoiceDate"
+        formControlName="invoiceDate"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+      ></p-calendar>
+    </div>
+
+    <div class="form-field">
+      <label for="deliveryOrderId">Delivery Order *</label>
+      <input
+        pInputText
+        id="deliveryOrderId"
+        formControlName="deliveryOrderId"
+        type="number"
+        placeholder="Enter DO ID"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="partyId">Party *</label>
+      <input
+        pInputText
+        id="partyId"
+        formControlName="partyId"
+        type="number"
+        placeholder="Enter party ID"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="totalAmount">Total Amount *</label>
+      <input
+        pInputText
+        id="totalAmount"
+        formControlName="totalAmount"
+        type="number"
+        placeholder="Enter amount"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="paymentStatus">Payment Status *</label>
+      <p-dropdown
+        inputId="paymentStatus"
+        formControlName="paymentStatus"
+        [options]="[
+          { label: 'Paid', value: 'Paid' },
+          { label: 'Unpaid', value: 'Unpaid' },
+          { label: 'Partial', value: 'Partial' }
+        ]"
+        placeholder="Select status"
+      ></p-dropdown>
+    </div>
+
+    <div class="form-field full-width">
+      <label for="remarks">Remarks</label>
+      <textarea
+        pInputTextarea
+        id="remarks"
+        formControlName="remarks"
+        rows="3"
+        placeholder="Enter remarks"
+      ></textarea>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button
+      pButton
+      type="button"
+      label="Cancel"
+      class="p-button-text"
+      (click)="onCancel()"
+    ></button>
+    <button
+      pButton
+      type="submit"
+      label="Save"
+      [disabled]="!form.valid"
+    ></button>
+  </div>
+</form>

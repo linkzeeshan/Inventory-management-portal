@@ -1,0 +1,131 @@
+<div class="delivery-orders-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1>
+        <i class="pi pi-truck"></i>
+        Delivery Orders
+      </h1>
+      <p>Manage delivery orders and track validity periods</p>
+    </div>
+    <div class="header-actions">
+      <button 
+        pButton 
+        label="Expiring Soon" 
+        icon="pi pi-exclamation-triangle" 
+        (click)="filterExpiringSoon()"
+        class="p-button-outlined p-button-warning"
+      ></button>
+      <button 
+        pButton 
+        label="New DO" 
+        icon="pi pi-plus"
+        (click)="createNewDO()"
+        class="p-button-primary"
+      ></button>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <app-filter-bar
+    placeholder="Search by DO number, lot, buyer..."
+    (searchChange)="onSearch($event)"
+    (filterChange)="onFilterChange($event)"
+  >
+    <div filters class="filter-controls">
+      <p-calendar
+        placeholder="DO Date Range"
+        selectionMode="range"
+        [showIcon]="true"
+        styleClass="filter-calendar"
+      ></p-calendar>
+    </div>
+  </app-filter-bar>
+
+  <!-- Delivery Orders Table -->
+  <app-board-table
+    [data]="(deliveryOrders$ | async) || []"
+    [columns]="columns"
+    [actions]="actions"
+    [totalRecords]="totalRecords"
+    [loading]="(loading$ | async) || false"
+    [rows]="10"
+    [rowsPerPageOptions]="[10, 25, 50, 100]"
+    [selectionMode]="null"
+    [lazy]="true"
+    (pageChange)="onPageChange($event)"
+    (sortChange)="onPageChange($event)"
+    (rowSelect)="viewOrder($event)"
+  >
+    <!-- Custom Status Column Template -->
+    <ng-template pTemplate="body" let-rowData let-columns="columns">
+      <tr (click)="viewOrder(rowData)" style="cursor: pointer;">
+        <td *ngFor="let col of columns">
+          <ng-container *ngIf="col.field !== 'isExpired'">
+            <ng-container [ngSwitch]="col.type">
+              <span *ngSwitchCase="'date'">{{ rowData[col.field] | dateFormat }}</span>
+              <span *ngSwitchCase="'number'">{{ rowData[col.field] | number }}</span>
+              <span *ngSwitchDefault>{{ rowData[col.field] }}</span>
+            </ng-container>
+          </ng-container>
+          <ng-container *ngIf="col.field === 'isExpired'">
+            <p-tag 
+              [value]="getExpiryBadge(rowData).label" 
+              [severity]="getExpiryBadge(rowData).severity"
+            ></p-tag>
+          </ng-container>
+        </td>
+      </tr>
+    </ng-template>
+  </app-board-table>
+
+  <!-- Details Drawer -->
+  <app-details-drawer
+    [visible]="(drawerOpen$ | async) || false"
+    [title]="(selectedOrder$ | async)?.doNumber || 'Delivery Order Details'"
+    [tabs]="[
+      { label: 'Details', icon: 'pi pi-info-circle' }
+    ]"
+    (close)="closeDrawer()"
+  >
+    <div headerActions>
+      <button 
+        pButton 
+        icon="pi pi-pencil" 
+        [text]="true" 
+        [rounded]="true"
+        pTooltip="Edit"
+        [disabled]="(selectedOrder$ | async)?.isExpired"
+      ></button>
+      <button 
+        pButton 
+        icon="pi pi-trash" 
+        [text]="true" 
+        [rounded]="true"
+        severity="danger"
+        pTooltip="Delete"
+      ></button>
+    </div>
+
+    <div tab-details>
+      <app-delivery-order-detail [deliveryOrder]="selectedOrder$ | async"></app-delivery-order-detail>
+    </div>
+
+    <div footer>
+      <button 
+        pButton 
+        label="Close" 
+        icon="pi pi-times" 
+        (click)="closeDrawer()"
+        [text]="true"
+      ></button>
+      <button 
+        pButton 
+        label="Create Invoice" 
+        icon="pi pi-file"
+        class="p-button-success"
+        [disabled]="(selectedOrder$ | async)?.isExpired"
+      ></button>
+    </div>
+  </app-details-drawer>
+</div>

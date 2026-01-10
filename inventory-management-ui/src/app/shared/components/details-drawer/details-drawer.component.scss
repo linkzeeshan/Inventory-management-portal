@@ -1,0 +1,87 @@
+@import 'styles/variables';
+@import 'styles/mixins';
+
+::ng-deep .details-drawer {
+  .p-sidebar-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+}
+
+.drawer-header {
+  @include flex-between;
+  padding-bottom: $spacing-4;
+  border-bottom: 1px solid $border-color;
+
+  .drawer-title {
+    margin: 0;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+  }
+
+  .drawer-actions {
+    @include flex-end;
+    gap: $spacing-2;
+  }
+}
+
+.drawer-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: $spacing-4 0;
+  @include custom-scrollbar;
+
+  ::ng-deep .p-tabview {
+    .p-tabview-nav {
+      background: transparent;
+      border-bottom: 2px solid $border-color;
+      padding: 0;
+
+      li {
+        .p-tabview-nav-link {
+          background: transparent;
+          border: none;
+          border-bottom: 2px solid transparent;
+          color: $text-secondary;
+          padding: $spacing-3 $spacing-4;
+          margin-bottom: -2px;
+          transition: all $transition-fast;
+
+          .tab-icon {
+            margin-right: $spacing-2;
+          }
+
+          &:hover {
+            background: $bg-hover;
+            color: $text-primary;
+          }
+        }
+
+        &.p-highlight .p-tabview-nav-link {
+          background: transparent;
+          border-bottom-color: $color-primary;
+          color: $color-primary;
+          font-weight: $font-weight-semibold;
+        }
+      }
+    }
+
+    .p-tabview-panels {
+      background: transparent;
+      padding: $spacing-4 0;
+    }
+  }
+}
+
+.drawer-body {
+  padding: $spacing-4 0;
+}
+
+.drawer-footer {
+  padding-top: $spacing-4;
+  border-top: 1px solid $border-color;
+  @include flex-end;
+  gap: $spacing-2;
+}

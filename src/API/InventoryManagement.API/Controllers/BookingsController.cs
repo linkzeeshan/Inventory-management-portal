@@ -109,7 +109,7 @@ public class BookingsController : ControllerBase
         if (!result.IsSuccess)
             return BadRequest(ApiResponse<object>.ErrorResponse(result.Message!));
 
-        return Ok(ApiResponse<object>.SuccessResponse(null, result.Message));
+        return Ok(ApiResponse<object>.SuccessResponse(new { }, result.Message));
     }
 
     [HttpPatch("{id}/status")]

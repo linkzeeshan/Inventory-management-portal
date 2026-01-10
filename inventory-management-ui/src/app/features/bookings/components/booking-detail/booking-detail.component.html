@@ -1,0 +1,412 @@
+<p-sidebar 
+  [(visible)]="drawerOpen"
+  position="right"
+  [style]="{width: isMobile ? '100%' : '600px'}"
+  [modal]="true"
+  [dismissible]="true"
+  (onHide)="onClose()"
+  styleClass="booking-detail-drawer"
+>
+  <ng-template pTemplate="header">
+    <div class="drawer-header" *ngIf="selectedBooking$ | async as booking">
+      <div class="header-info">
+        <h2 class="booking-number">{{ booking.number }}</h2>
+        <p-tag 
+          [value]="getStatusLabel(booking.status)"
+          [severity]="getStatusSeverity(booking.status)"
+        ></p-tag>
+      </div>
+      <div class="header-actions">
+        <button 
+          pButton 
+          icon="pi pi-pencil" 
+          [text]="true"
+          [rounded]="true"
+          pTooltip="Edit"
+          (click)="onEdit()"
+        ></button>
+        <button 
+          pButton 
+          icon="pi pi-copy" 
+          [text]="true"
+          [rounded]="true"
+          pTooltip="Duplicate"
+          (click)="onDuplicate()"
+        ></button>
+        <button 
+          *ngIf="canCreateStockLot()"
+          pButton 
+          icon="pi pi-box" 
+          [text]="true"
+          [rounded]="true"
+          pTooltip="Create Stock Lot"
+          (click)="onCreateStockLot()"
+        ></button>
+        <button 
+          pButton 
+          icon="pi pi-trash" 
+          [text]="true"
+          [rounded]="true"
+          severity="danger"
+          pTooltip="Delete"
+          (click)="onDelete()"
+        ></button>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="content">
+    <div class="drawer-content" *ngIf="selectedBooking$ | async as booking">
+      <!-- Tabs -->
+      <div class="tabs-container">
+        <button 
+          class="tab-button"
+          [class.active]="activeTab === 'details'"
+          (click)="onTabChange('details')"
+        >
+          <i class="pi pi-info-circle"></i>
+          <span>Details</span>
+        </button>
+        <button 
+          class="tab-button"
+          [class.active]="activeTab === 'activity'"
+          (click)="onTabChange('activity')"
+        >
+          <i class="pi pi-clock"></i>
+          <span>Activity</span>
+        </button>
+        <button 
+          class="tab-button"
+          [class.active]="activeTab === 'attachments'"
+          (click)="onTabChange('attachments')"
+        >
+          <i class="pi pi-paperclip"></i>
+          <span>Attachments</span>
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="tab-content">
+        <!-- Details Tab -->
+        <div *ngIf="activeTab === 'details'" class="details-tab">
+          <!-- Basic Information -->
+          <div class="info-section">
+            <h3 class="section-title">Basic Information</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <label>Company</label>
+                <span>{{ booking.companyName }}</span>
+              </div>
+              <div class="info-item">
+                <label>Shipping Line</label>
+                <span>{{ booking.shippingLine }}</span>
+              </div>
+              <div class="info-item">
+                <label>Country</label>
+                <span>{{ booking.countryName }}</span>
+              </div>
+              <div class="info-item">
+                <label>Party</label>
+                <span>{{ booking.partyName }}</span>
+              </div>
+              <div class="info-item">
+                <label>Booking For</label>
+                <span>{{ booking.bookingFor }}</span>
+              </div>
+              <div class="info-item">
+                <label>Booking Date</label>
+                <span>{{ formatDate(booking.bookingDate) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shipment Information -->
+          <div class="info-section">
+            <h3 class="section-title">Shipment & Container</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <label>BL Number</label>
+                <span>{{ booking.blNumber }}</span>
+              </div>
+              <div class="info-item">
+                <label>BL Date</label>
+                <span>{{ formatDate(booking.blDate) }}</span>
+              </div>
+              <div class="info-item">
+                <label>Invoice Number</label>
+                <span>{{ booking.invoiceNumber }}</span>
+              </div>
+              <div class="info-item">
+                <label>Invoice Date</label>
+                <span>{{ formatDate(booking.invoiceDate) }}</span>
+              </div>
+              <div class="info-item">
+                <label>Container Number</label>
+                <span>{{ booking.containerNumber }}</span>
+              </div>
+              <div class="info-item">
+                <label>Container Size</label>
+                <span>{{ booking.containerSize || '-' }}</span>
+              </div>
+              <div class="info-item">
+                <label>Seal Number</label>
+                <span>{{ booking.sealNumber || '-' }}</span>
+              </div>
+              <div class="info-item">
+                <label>Arrival Date</label>
+                <span>{{ formatDate(booking.arrivalDate) }}</span>
+              </div>
+              <div class="info-item">
+                <label>Gate Out Date</label>
+                <span>{{ formatDate(booking.gateOutDate) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Commercial Information -->
+          <div class="info-section">
+            <h3 class="section-title">Commercial & Financial</h3>
+            <div class="info-grid">
+              <div class="info-item highlight">
+                <label>Weight (MT)</label>
+                <span>{{ booking.weight | number:'1.2-2' }}</span>
+              </div>
+              <div class="info-item highlight">
+                <label>Price per MT</label>
+                <span>{{ formatCurrency(booking.price) }}</span>
+              </div>
+              <div class="info-item highlight">
+                <label>Total Amount</label>
+                <span class="amount-value">{{ formatCurrency(booking.totalAmount) }}</span>
+              </div>
+              <div class="info-item">
+                <label>Advance Amount</label>
+                <span>{{ formatCurrency(booking.advanceAmount) }}</span>
+              </div>
+              <div class="info-item">
+                <label>Advance Paid</label>
+                <span>{{ formatCurrency(booking.advancePaid) }}</span>
+              </div>
+              <div class="info-item">
+                <label>Remaining Advance</label>
+                <span>{{ formatCurrency(booking.remainingAdvance) }}</span>
+              </div>
+              <div class="info-item">
+                <label>Commission</label>
+                <span>{{ formatCurrency(booking.commission) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Document Charges -->
+          <div class="info-section" *ngIf="booking.docWeight || booking.docPerTonAmount">
+            <h3 class="section-title">Document Charges</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <label>Doc Weight (MT)</label>
+                <span>{{ booking.docWeight | number:'1.2-2' }}</span>
+              </div>
+              <div class="info-item">
+                <label>Per Ton Amount</label>
+                <span>{{ formatCurrency(booking.docPerTonAmount) }}</span>
+              </div>
+              <div class="info-item">
+                <label>Doc Total Amount</label>
+                <span>{{ formatCurrency(booking.docTotalAmount) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banking Information -->
+          <div class="info-section" *ngIf="booking.agentName || booking.bankName">
+            <h3 class="section-title">Banking & Agent</h3>
+            <div class="info-grid">
+              <div class="info-item" *ngIf="booking.agentName">
+                <label>Agent</label>
+                <span>{{ booking.agentName }}</span>
+              </div>
+              <div class="info-item" *ngIf="booking.bankName">
+                <label>Bank</label>
+                <span>{{ booking.bankName }}</span>
+              </div>
+              <div class="info-item" *ngIf="booking.ttAmount">
+                <label>TT Amount</label>
+                <span>{{ formatCurrency(booking.ttAmount) }}</span>
+              </div>
+              <div class="info-item" *ngIf="booking.ttDate">
+                <label>TT Date</label>
+                <span>{{ formatDate(booking.ttDate) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Remarks -->
+          <div class="info-section" *ngIf="booking.remarks">
+            <h3 class="section-title">Remarks</h3>
+            <p class="remarks-text">{{ booking.remarks }}</p>
+          </div>
+
+          <!-- Audit Information -->
+          <div class="info-section audit-section">
+            <div class="audit-item">
+              <i class="pi pi-user"></i>
+              <span>Created by {{ booking.createdByName }} on {{ formatDateTime(booking.createdAt) }}</span>
+            </div>
+            <div class="audit-item" *ngIf="booking.updatedAt">
+              <i class="pi pi-refresh"></i>
+              <span>Updated by {{ booking.updatedByName }} on {{ formatDateTime(booking.updatedAt) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Tab -->
+        <div *ngIf="activeTab === 'activity'" class="activity-tab">
+          <div class="activity-timeline" *ngIf="(selectedBookingActivities$ | async) as activities">
+            <div *ngIf="activities.length === 0" class="empty-state">
+              <i class="pi pi-clock"></i>
+              <p>No activity recorded yet</p>
+            </div>
+
+            <div *ngFor="let activity of activities" class="activity-item">
+              <div class="activity-icon">
+                <i class="pi" [ngClass]="{
+                  'pi-plus-circle': activity.action === 'Created',
+                  'pi-pencil': activity.action === 'Updated',
+                  'pi-arrow-right': activity.action === 'StatusChanged',
+                  'pi-trash': activity.action === 'Deleted'
+                }"></i>
+              </div>
+              <div class="activity-content">
+                <div class="activity-header">
+                  <span class="activity-user">{{ activity.performedByName }}</span>
+                  <span class="activity-time">{{ formatDateTime(activity.performedAt) }}</span>
+                </div>
+                <div class="activity-description">
+                  {{ activity.description }}
+                </div>
+                <div class="activity-changes" *ngIf="activity.fieldName">
+                  <span class="field-name">{{ activity.fieldName }}:</span>
+                  <span class="old-value" *ngIf="activity.oldValue">{{ activity.oldValue }}</span>
+                  <i class="pi pi-arrow-right" *ngIf="activity.oldValue && activity.newValue"></i>
+                  <span class="new-value" *ngIf="activity.newValue">{{ activity.newValue }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attachments Tab -->
+        <div *ngIf="activeTab === 'attachments'" class="attachments-tab">
+          <!-- Upload Section -->
+          <div class="upload-section">
+            <p-fileUpload
+              name="files[]"
+              [multiple]="true"
+              [showUploadButton]="false"
+              [showCancelButton]="false"
+              [customUpload]="true"
+              (onSelect)="onFileSelect($event)"
+              (onRemove)="onFileRemove($event)"
+              accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx"
+              [maxFileSize]="10000000"
+            >
+              <ng-template pTemplate="content">
+                <div class="upload-placeholder">
+                  <i class="pi pi-cloud-upload"></i>
+                  <p>Drag and drop files here or click to browse</p>
+                  <small>Maximum file size: 10MB</small>
+                </div>
+              </ng-template>
+            </p-fileUpload>
+            <button 
+              pButton 
+              label="Upload" 
+              icon="pi pi-upload"
+              [disabled]="uploadedFiles.length === 0"
+              (click)="onFileUpload()"
+              class="p-button-primary upload-btn"
+            ></button>
+          </div>
+
+          <!-- Attachments List -->
+          <div class="attachments-list" *ngIf="(selectedBookingAttachments$ | async) as attachments">
+            <div *ngIf="attachments.length === 0" class="empty-state">
+              <i class="pi pi-paperclip"></i>
+              <p>No attachments yet</p>
+            </div>
+
+            <div *ngFor="let attachment of attachments" class="attachment-item">
+              <div class="attachment-icon">
+                <i class="pi" [ngClass]="{
+                  'pi-file-pdf': attachment.fileType === 'application/pdf',
+                  'pi-file-word': attachment.fileType.includes('word'),
+                  'pi-file-excel': attachment.fileType.includes('excel') || attachment.fileType.includes('spreadsheet'),
+                  'pi-image': attachment.fileType.startsWith('image/'),
+                  'pi-file': true
+                }"></i>
+              </div>
+              <div class="attachment-info">
+                <div class="attachment-name">{{ attachment.fileName }}</div>
+                <div class="attachment-meta">
+                  <span>{{ formatFileSize(attachment.fileSize) }}</span>
+                  <span>•</span>
+                  <span>{{ attachment.uploadedByName }}</span>
+                  <span>•</span>
+                  <span>{{ formatDateTime(attachment.uploadedAt) }}</span>
+                </div>
+                <div class="attachment-category">
+                  <p-tag [value]="attachment.category" severity="info"></p-tag>
+                </div>
+              </div>
+              <div class="attachment-actions">
+                <button 
+                  pButton 
+                  icon="pi pi-download" 
+                  [text]="true"
+                  [rounded]="true"
+                  pTooltip="Download"
+                  (click)="onDownloadAttachment(attachment)"
+                ></button>
+                <button 
+                  pButton 
+                  icon="pi pi-trash" 
+                  [text]="true"
+                  [rounded]="true"
+                  severity="danger"
+                  pTooltip="Delete"
+                  (click)="onDeleteAttachment(attachment)"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!(selectedBooking$ | async)" class="empty-drawer">
+      <i class="pi pi-inbox"></i>
+      <h3>No Booking Selected</h3>
+      <p>Select a booking from the list to view details</p>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="footer">
+    <div class="drawer-footer" *ngIf="selectedBooking$ | async as booking">
+      <button 
+        pButton 
+        label="Close" 
+        icon="pi pi-times"
+        [text]="true"
+        (click)="onClose()"
+      ></button>
+      <p-dropdown
+        [options]="statusOptions"
+        [(ngModel)]="booking.status"
+        (onChange)="onStatusChange($event.value)"
+        placeholder="Change Status"
+        [disabled]="booking.status === BookingStatus.Cancelled"
+      ></p-dropdown>
+    </div>
+  </ng-template>
+</p-sidebar>

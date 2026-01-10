@@ -1,0 +1,155 @@
+<div class="board-table-container">
+  <!-- Desktop Table View -->
+  <p-table
+    *ngIf="!isMobile"
+    [value]="data"
+    [columns]="visibleColumns"
+    [lazy]="lazy"
+    [paginator]="true"
+    [rows]="rows"
+    [totalRecords]="totalRecords"
+    [rowsPerPageOptions]="rowsPerPageOptions"
+    [loading]="loading"
+    [selectionMode]="selectionMode"
+    [(selection)]="selectedRows"
+    (onPage)="onPageChange($event)"
+    (onSort)="onSort($event)"
+    (onRowSelect)="onRowSelect($event)"
+    (onRowUnselect)="onRowUnselect($event)"
+    [first]="first"
+    styleClass="p-datatable-sm p-datatable-striped"
+    [responsive]="responsive"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngFor="let col of visibleColumns" 
+            [pSortableColumn]="col.sortable ? col.field : undefined"
+            [style.width]="col.width">
+          {{ col.header }}
+          <p-sortIcon *ngIf="col.sortable" [field]="col.field"></p-sortIcon>
+        </th>
+        <th *ngIf="actions.length > 0" style="width: 120px">Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-row>
+      <tr [pSelectableRow]="row">
+        <td *ngFor="let col of visibleColumns">
+          <ng-container [ngSwitch]="col.type">
+            <!-- Status Badge -->
+            <app-status-badge 
+              *ngSwitchCase="'status'" 
+              [status]="getColumnValue(row, col)"
+            ></app-status-badge>
+            
+            <!-- Date -->
+            <span *ngSwitchCase="'date'">
+              {{ getColumnValue(row, col) | dateFormat }}
+            </span>
+            
+            <!-- Number -->
+            <span *ngSwitchCase="'number'" class="text-right">
+              {{ getColumnValue(row, col) | number:'1.2-2' }}
+            </span>
+            
+            <!-- Default Text -->
+            <span *ngSwitchDefault>
+              {{ getColumnValue(row, col) }}
+            </span>
+          </ng-container>
+        </td>
+        
+        <!-- Actions Column -->
+        <td *ngIf="actions.length > 0">
+          <div class="action-buttons">
+            <button
+              *ngFor="let action of actions"
+              [hidden]="!isActionVisible(action, row)"
+              pButton
+              [icon]="action.icon"
+              [pTooltip]="action.label"
+              tooltipPosition="top"
+              [disabled]="isActionDisabled(action, row)"
+              [severity]="action.severity || 'secondary'"
+              [text]="true"
+              [rounded]="true"
+              (click)="executeAction(action, row)"
+              class="p-button-sm"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="visibleColumns.length + (actions.length > 0 ? 1 : 0)">
+          <app-empty-state 
+            message="No records found"
+            icon="pi pi-inbox"
+          ></app-empty-state>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <!-- Mobile Card View -->
+  <div *ngIf="isMobile" class="mobile-card-list">
+    <div *ngFor="let row of data" class="mobile-card" (click)="onRowSelect({data: row})">
+      <div class="card-content">
+        <div *ngFor="let col of visibleColumns" class="card-field">
+          <span class="field-label">{{ col.header }}:</span>
+          <span class="field-value">
+            <ng-container [ngSwitch]="col.type">
+              <app-status-badge 
+                *ngSwitchCase="'status'" 
+                [status]="getColumnValue(row, col)"
+              ></app-status-badge>
+              <span *ngSwitchCase="'date'">
+                {{ getColumnValue(row, col) | dateFormat }}
+              </span>
+              <span *ngSwitchDefault>
+                {{ getColumnValue(row, col) }}
+              </span>
+            </ng-container>
+          </span>
+        </div>
+      </div>
+      
+      <div *ngIf="actions.length > 0" class="card-actions">
+        <button
+          *ngFor="let action of actions"
+          [hidden]="!isActionVisible(action, row)"
+          pButton
+          [icon]="action.icon"
+          [label]="action.label"
+          [disabled]="isActionDisabled(action, row)"
+          [severity]="action.severity || 'secondary'"
+          [text]="true"
+          (click)="executeAction(action, row); $event.stopPropagation()"
+          class="p-button-sm"
+        ></button>
+      </div>
+    </div>
+
+    <!-- Mobile Pagination -->
+    <div class="mobile-pagination" *ngIf="totalRecords > rows">
+      <p-paginator
+        [rows]="rows"
+        [totalRecords]="totalRecords"
+        [rowsPerPageOptions]="rowsPerPageOptions"
+        (onPageChange)="onPageChange($event)"
+      ></p-paginator>
+    </div>
+
+    <!-- Mobile Empty State -->
+    <app-empty-state 
+      *ngIf="data.length === 0 && !loading"
+      message="No records found"
+      icon="pi pi-inbox"
+    ></app-empty-state>
+  </div>
+
+  <!-- Loading Skeleton -->
+  <app-skeleton-loader *ngIf="loading"></app-skeleton-loader>
+</div>

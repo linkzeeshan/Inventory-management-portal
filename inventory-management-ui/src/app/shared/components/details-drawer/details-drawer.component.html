@@ -1,0 +1,43 @@
+<p-sidebar
+  [(visible)]="visible"
+  [position]="position"
+  [fullScreen]="drawerFullScreen"
+  [modal]="true"
+  [dismissible]="true"
+  [showCloseIcon]="true"
+  (onHide)="onHide()"
+  (onShow)="onShow()"
+  styleClass="details-drawer"
+  [style]="{'width': drawerFullScreen ? '100%' : '600px'}"
+>
+  <ng-template pTemplate="header">
+    <div class="drawer-header">
+      <h2 class="drawer-title">{{ title }}</h2>
+      <div class="drawer-actions">
+        <ng-content select="[headerActions]"></ng-content>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="drawer-content">
+    <p-tabView *ngIf="tabs.length > 0" [(activeIndex)]="activeTabIndex">
+      <p-tabPanel *ngFor="let tab of tabs" [header]="tab.label">
+        <ng-template pTemplate="header">
+          <i *ngIf="tab.icon" [class]="tab.icon" class="tab-icon"></i>
+          <span>{{ tab.label }}</span>
+        </ng-template>
+        <ng-content [select]="'[tab-' + tab.label.toLowerCase().replace(' ', '-') + ']'"></ng-content>
+      </p-tabPanel>
+    </p-tabView>
+
+    <div *ngIf="tabs.length === 0" class="drawer-body">
+      <ng-content></ng-content>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="drawer-footer">
+      <ng-content select="[footer]"></ng-content>
+    </div>
+  </ng-template>
+</p-sidebar>

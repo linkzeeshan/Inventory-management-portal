@@ -1,0 +1,12 @@
+<div class="empty-state">
+  <i [class]="icon" class="empty-icon"></i>
+  <h3 class="empty-message">{{ message }}</h3>
+  <p *ngIf="description" class="empty-description">{{ description }}</p>
+  <button
+    *ngIf="actionLabel"
+    pButton
+    [label]="actionLabel"
+    [icon]="actionIcon"
+    class="empty-action"
+  ></button>
+</div>

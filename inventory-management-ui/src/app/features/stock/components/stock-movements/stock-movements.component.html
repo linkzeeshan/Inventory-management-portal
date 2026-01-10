@@ -1,0 +1,96 @@
+<div class="stock-movements">
+  <div class="movements-header">
+    <h3>Movement History</h3>
+    <span class="movement-count" *ngIf="movements && movements.length > 0">
+      {{ movements.length }} movements
+    </span>
+  </div>
+
+  <div class="movements-table-container" *ngIf="movements && movements.length > 0; else noMovements">
+    <p-table 
+      [value]="movements" 
+      [scrollable]="true"
+      scrollHeight="500px"
+      styleClass="p-datatable-sm"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 50px"></th>
+          <th>Type</th>
+          <th>Reference</th>
+          <th>Date</th>
+          <th style="text-align: right">Qty Change</th>
+          <th style="text-align: right">Before</th>
+          <th style="text-align: right">After</th>
+          <th>User</th>
+          <th>Remarks</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-movement>
+        <tr [ngClass]="getMovementClass(movement.type)">
+          <td>
+            <div 
+              class="movement-icon-cell"
+              [style.background-color]="getMovementColor(movement.type)"
+            >
+              <i [class]="'pi ' + getMovementIcon(movement.type)"></i>
+            </div>
+          </td>
+          <td>
+            <span class="movement-type-badge" [style.background-color]="getMovementColor(movement.type)">
+              {{ getMovementLabel(movement.type) }}
+            </span>
+          </td>
+          <td>
+            <span class="movement-reference" *ngIf="movement.referenceNo">
+              {{ movement.referenceType }} #{{ movement.referenceNo }}
+            </span>
+            <span class="text-muted" *ngIf="!movement.referenceNo">-</span>
+          </td>
+          <td>
+            <span class="movement-date">
+              {{ movement.date | date:'MMM dd, yyyy' }}<br>
+              <small class="text-muted">{{ movement.date | date:'HH:mm' }}</small>
+            </span>
+          </td>
+          <td style="text-align: right">
+            <span 
+              class="quantity-change"
+              [class.positive]="movement.quantityChange > 0"
+              [class.negative]="movement.quantityChange < 0"
+            >
+              {{ movement.quantityChange >= 0 ? '+' : '' }}{{ movement.quantityChange | number }}
+            </span>
+          </td>
+          <td style="text-align: right">
+            <span class="quantity-value">{{ movement.quantityBefore | number }}</span>
+          </td>
+          <td style="text-align: right">
+            <span class="quantity-value">{{ movement.quantityAfter | number }}</span>
+          </td>
+          <td>
+            <div class="user-info">
+              <i class="pi pi-user"></i>
+              <span>{{ movement.userName }}</span>
+            </div>
+          </td>
+          <td>
+            <span *ngIf="movement.remarks" class="remarks-text">{{ movement.remarks }}</span>
+            <span *ngIf="!movement.remarks" class="text-muted">-</span>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <ng-template #noMovements>
+    <app-empty-state
+      *ngIf="!loading"
+      icon="pi pi-history"
+      message="No movements yet"
+      description="Stock movements will appear here"
+    ></app-empty-state>
+  </ng-template>
+
+  <app-skeleton-loader *ngIf="loading" [rows]="5" type="card"></app-skeleton-loader>
+</div>

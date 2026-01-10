@@ -1,0 +1,58 @@
+<div class="filter-bar">
+  <div class="filter-bar-main">
+    <div class="search-box">
+      <i class="pi pi-search search-icon"></i>
+      <input
+        type="text"
+        pInputText
+        [placeholder]="placeholder"
+        [(ngModel)]="searchText"
+        (input)="onSearchInput($event)"
+        class="search-input"
+      />
+      <button
+        *ngIf="searchText"
+        pButton
+        icon="pi pi-times"
+        [text]="true"
+        [rounded]="true"
+        (click)="searchText = ''; onSearchInput($event)"
+        class="clear-search"
+      ></button>
+    </div>
+
+    <div class="filter-actions">
+      <ng-content select="[filters]"></ng-content>
+      
+      <button
+        *ngIf="hasActiveFilters"
+        pButton
+        label="Clear All"
+        icon="pi pi-filter-slash"
+        [text]="true"
+        (click)="clearAllFilters()"
+        severity="secondary"
+      ></button>
+
+      <button
+        *ngIf="showSavedViews"
+        pButton
+        icon="pi pi-bookmark"
+        [text]="true"
+        [rounded]="true"
+        pTooltip="Saved Views"
+        tooltipPosition="bottom"
+      ></button>
+    </div>
+  </div>
+
+  <div class="filter-chips" *ngIf="activeFilters.length > 0">
+    <p-chip
+      *ngFor="let chip of activeFilters"
+      [label]="chip.label"
+      [removable]="true"
+      (onRemove)="removeFilter(chip)"
+      styleClass="filter-chip"
+    ></p-chip>
+  </div>
+</div>

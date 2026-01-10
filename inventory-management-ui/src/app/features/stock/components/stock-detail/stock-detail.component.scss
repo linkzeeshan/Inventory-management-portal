@@ -1,0 +1,202 @@
+@import 'styles/variables';
+@import 'styles/mixins';
+
+.stock-detail {
+  padding: $spacing-4 0;
+}
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-3;
+  margin-bottom: $spacing-6;
+
+  @include respond-to('xs') {
+    grid-template-columns: 1fr;
+  }
+}
+
+.summary-card {
+  @include flex-start;
+  gap: $spacing-3;
+  padding: $spacing-4;
+  border-radius: $border-radius-base;
+  background: $bg-secondary;
+
+  .card-icon {
+    @include flex-center;
+    width: 48px;
+    height: 48px;
+    border-radius: $border-radius-base;
+    font-size: 20px;
+  }
+
+  &.initial .card-icon {
+    background: rgba($color-info, 0.1);
+    color: $color-info;
+  }
+
+  &.sold .card-icon {
+    background: rgba($color-danger, 0.1);
+    color: $color-danger;
+  }
+
+  &.reserved .card-icon {
+    background: rgba($color-warning, 0.1);
+    color: $color-warning;
+  }
+
+  &.inhand .card-icon {
+    background: rgba($color-success, 0.1);
+    color: $color-success;
+  }
+
+  .card-content {
+    flex: 1;
+
+    .card-label {
+      font-size: $font-size-xs;
+      color: $text-secondary;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: $spacing-1;
+    }
+
+    .card-value {
+      font-size: $font-size-2xl;
+      font-weight: $font-weight-bold;
+      color: $text-primary;
+    }
+
+    .card-percentage {
+      font-size: $font-size-xs;
+      color: $color-success;
+      font-weight: $font-weight-medium;
+      margin-top: $spacing-1;
+    }
+  }
+}
+
+.utilization-section {
+  padding: $spacing-4;
+  background: white;
+  border-radius: $border-radius-base;
+  border: 1px solid $border-color;
+  margin-bottom: $spacing-6;
+
+  h3 {
+    margin: 0 0 $spacing-3 0;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+  }
+
+  .progress-info {
+    @include flex-between;
+    margin-bottom: $spacing-2;
+    font-size: $font-size-sm;
+    color: $text-secondary;
+  }
+
+  .progress-bar {
+    height: 24px;
+    background: $color-gray-100;
+    border-radius: $border-radius-base;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: $spacing-3;
+
+    .progress-fill {
+      height: 100%;
+      transition: width $transition-base;
+
+      &.sold {
+        background: $color-danger;
+      }
+
+      &.reserved {
+        background: $color-warning;
+      }
+    }
+  }
+
+  .progress-legend {
+    @include flex-start;
+    gap: $spacing-4;
+    flex-wrap: wrap;
+
+    .legend-item {
+      @include flex-start;
+      gap: $spacing-2;
+      font-size: $font-size-sm;
+      color: $text-secondary;
+
+      .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+
+        &.sold {
+          background: $color-danger;
+        }
+
+        &.reserved {
+          background: $color-warning;
+        }
+
+        &.available {
+          background: $color-success;
+        }
+      }
+    }
+  }
+}
+
+.detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-1;
+
+  &.full-width {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-size: $font-size-xs;
+    color: $text-secondary;
+    font-weight: $font-weight-medium;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .field-value {
+    font-size: $font-size-base;
+    color: $text-primary;
+    font-weight: $font-weight-medium;
+  }
+}
+
+.metadata {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  padding: $spacing-4;
+  background: $bg-secondary;
+  border-radius: $border-radius-base;
+  margin-top: $spacing-4;
+
+  .meta-item {
+    @include flex-start;
+    gap: $spacing-2;
+    font-size: $font-size-xs;
+    color: $text-muted;
+
+    i {
+      font-size: 12px;
+    }
+  }
+}
+
+.empty-detail {
+  padding: $spacing-8 $spacing-4;
+}

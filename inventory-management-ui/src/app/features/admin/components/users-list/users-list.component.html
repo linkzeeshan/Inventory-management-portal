@@ -1,0 +1,450 @@
+<!-- users-list.component.html -->
+<div class="users-list-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Users</h1>
+      <p class="subtitle">Manage user accounts, roles, and permissions</p>
+    </div>
+    <div class="header-actions">
+      <button pButton
+              label="Export"
+              icon="pi pi-download"
+              class="p-button-outlined p-button-secondary"
+              (click)="exportUsers()">
+      </button>
+      <button pButton
+              label="New User"
+              icon="pi pi-plus"
+              class="p-button-primary"
+              (click)="createNew()">
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filters-row">
+      <!-- Search -->
+      <span class="p-input-icon-left search-input">
+        <i class="pi pi-search"></i>
+        <input type="text"
+               pInputText
+               [formControl]="searchControl"
+               placeholder="Search by name, email, or username..."
+               aria-label="Search users">
+      </span>
+
+      <!-- Status Filter -->
+      <p-dropdown [(ngModel)]="statusFilter"
+                  [options]="statusOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="All Status"
+                  [showClear]="true"
+                  (onChange)="setStatus(statusFilter)">
+      </p-dropdown>
+
+      <!-- Role Filter -->
+      <p-multiSelect [(ngModel)]="roleFilter"
+                     [options]="roleOptions"
+                     optionLabel="label"
+                     optionValue="value"
+                     placeholder="All Roles"
+                     [showClear]="true"
+                     (onChange)="onRoleFilterChange()"
+                     [maxSelectedLabels]="2">
+      </p-multiSelect>
+
+      <!-- Department Filter -->
+      <p-dropdown [(ngModel)]="departmentFilter"
+                  [options]="departmentOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="All Departments"
+                  [showClear]="true"
+                  (onChange)="onDepartmentFilterChange()">
+      </p-dropdown>
+
+      <!-- Clear Filters -->
+      <button pButton
+              label="Clear"
+              icon="pi pi-filter-slash"
+              class="p-button-text"
+              (click)="clearFilters()">
+      </button>
+    </div>
+
+    <!-- Quick Filters -->
+    <div class="quick-filters">
+      <button pButton
+              label="All Users"
+              class="p-button-text p-button-sm"
+              [class.active]="!statusFilter"
+              (click)="setStatus(null)">
+      </button>
+
+      <button pButton
+              label="Active"
+              class="p-button-text p-button-sm"
+              [class.active]="statusFilter === 'active'"
+              (click)="setStatus('active')">
+      </button>
+
+      <button pButton
+              label="Inactive"
+              class="p-button-text p-button-sm"
+              [class.active]="statusFilter === 'inactive'"
+              (click)="setStatus('inactive')">
+      </button>
+
+      <button pButton
+              label="Locked"
+              class="p-button-text p-button-sm"
+              [class.active]="statusFilter === 'locked'"
+              (click)="setStatus('locked')">
+      </button>
+
+      <button pButton
+              label="Admins"
+              class="p-button-text p-button-sm"
+              (click)="roleFilter = ['Admin']; onRoleFilterChange()">
+      </button>
+    </div>
+  </div>
+
+  <!-- Single global row menu (IMPORTANT) -->
+  <p-menu #rowMenu [popup]="true" [model]="rowMenuItems"></p-menu>
+
+  <!-- Users Table (Server-side) -->
+  <p-table [value]="users"
+           [loading]="loading"
+           [paginator]="true"
+           [rows]="pageSize"
+           [first]="first"
+           [lazy]="true"
+           (onLazyLoad)="onLazyLoad($event)"
+           [totalRecords]="totalRecords"
+           [rowsPerPageOptions]="[10, 25, 50]"
+           styleClass="p-datatable-striped"
+           responsiveLayout="scroll">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="name">
+          Full Name
+          <p-sortIcon field="name"></p-sortIcon>
+        </th>
+        <th pSortableColumn="username">
+          Username
+          <p-sortIcon field="username"></p-sortIcon>
+        </th>
+        <th pSortableColumn="email">
+          Email
+          <p-sortIcon field="email"></p-sortIcon>
+        </th>
+        <th>Phone</th>
+        <th pSortableColumn="department">
+          Department
+          <p-sortIcon field="department"></p-sortIcon>
+        </th>
+        <th>Roles</th>
+        <th>
+          Status
+        </th>
+        <th pSortableColumn="lastLogin">
+          Last Login
+          <p-sortIcon field="lastLogin"></p-sortIcon>
+        </th>
+        <th style="width: 120px">Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-user>
+      <tr>
+        <td><strong>{{ user.name }}</strong></td>
+        <td>{{ user.username }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.phoneNumber || '-' }}</td>
+        <td><span class="department-badge">{{ user.department || '-' }}</span></td>
+        <td>
+          <app-role-chips [roles]="user.roles" [maxVisible]="3"></app-role-chips>
+        </td>
+        <td>
+          <app-user-status-badge [isActive]="user.isActive" [isLocked]="user.isLocked"></app-user-status-badge>
+        </td>
+        <td>
+          <span *ngIf="user.lastLogin">{{ user.lastLogin | date:'short' }}</span>
+          <span *ngIf="!user.lastLogin" class="text-muted">Never</span>
+        </td>
+        <td>
+          <button pButton
+                  icon="pi pi-ellipsis-v"
+                  class="p-button-text p-button-sm"
+                  (click)="openRowMenu($event, user)"
+                  [attr.aria-label]="'Actions for ' + user.name">
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="9" class="empty-state">
+          <i class="pi pi-users" style="font-size: 3rem; color: #9ca3af;"></i>
+          <p>No users found</p>
+          <button pButton
+                  label="Create First User"
+                  icon="pi pi-plus"
+                  (click)="createNew()">
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Password Reset Dialog -->
+<p-dialog [(visible)]="showPasswordDialog"
+          [header]="'Reset Password - ' + (selectedUserForPassword?.name || '')"
+          [modal]="true"
+          [style]="{width: '500px'}"
+          [draggable]="false"
+          [resizable]="false"
+          (onHide)="passwordForm = { newPassword: '', confirmPassword: '', requireChange: false }; selectedUserForPassword = null;">
+
+  <div class="password-dialog-content">
+    <div class="form-field">
+      <label for="newPassword">New Password <span class="required">*</span></label>
+      <input id="newPassword"
+             type="password"
+             pInputText
+             [(ngModel)]="passwordForm.newPassword"
+             placeholder="Enter new password"
+             class="w-full">
+      <small class="hint">Minimum 6 characters required</small>
+      <small class="p-error" *ngIf="passwordTooShort">Password must be at least 6 characters.</small>
+    </div>
+
+    <div class="form-field">
+      <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+      <input id="confirmPassword"
+             type="password"
+             pInputText
+             [(ngModel)]="passwordForm.confirmPassword"
+             placeholder="Confirm new password"
+             class="w-full">
+      <small class="p-error" *ngIf="passwordMismatch">Passwords do not match.</small>
+    </div>
+
+    <div class="form-field">
+      <p-checkbox [(ngModel)]="passwordForm.requireChange"
+                  [binary]="true"
+                  inputId="requireChange"
+                  label="Require user to change password on next login">
+      </p-checkbox>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton
+            label="Cancel"
+            icon="pi pi-times"
+            class="p-button-text"
+            [disabled]="passwordSubmitting"
+            (click)="showPasswordDialog = false">
+    </button>
+    <button pButton
+            label="Reset Password"
+            icon="pi pi-check"
+            class="p-button-primary"
+            [disabled]="!canSubmitPasswordReset || passwordSubmitting"
+            [loading]="passwordSubmitting"
+            (click)="confirmResetPassword()">
+    </button>
+  </ng-template>
+</p-dialog>
+
+<!-- Role Assignment Dialog -->
+<p-dialog [(visible)]="showRoleDialog"
+          [header]="'Assign Roles - ' + (selectedUserForRoles?.name || '')"
+          [modal]="true"
+          [style]="{width: '500px'}"
+          [draggable]="false"
+          [resizable]="false"
+          (onHide)="selectedUserForRoles = null; roleEditModel = []">
+
+  <div class="role-dialog-content">
+    <p class="dialog-description">
+      Select one or more roles to assign to this user. Users can have multiple roles.
+    </p>
+
+    <div class="form-field">
+      <label>Roles</label>
+      <p-multiSelect [(ngModel)]="roleEditModel"
+                     [options]="roleOptions"
+                     optionLabel="label"
+                     optionValue="value"
+                     placeholder="Select roles"
+                     [showToggleAll]="false"
+                     display="chip"
+                     class="w-full">
+      </p-multiSelect>
+    </div>
+
+    <div class="current-roles" *ngIf="roleEditModel.length > 0">
+      <strong>Selected Roles:</strong>
+      <div class="roles-preview">
+        <p-chip *ngFor="let role of roleEditModel"
+                [label]="role"
+                [removable]="true"
+                (onRemove)="removeRoleFromEdit(role)">
+        </p-chip>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton
+            label="Cancel"
+            icon="pi pi-times"
+            class="p-button-text"
+            [disabled]="roleSubmitting"
+            (click)="showRoleDialog = false">
+    </button>
+    <button pButton
+            label="Save Roles"
+            icon="pi pi-check"
+            class="p-button-primary"
+            [loading]="roleSubmitting"
+            [disabled]="roleSubmitting"
+            (click)="saveRoles()">
+    </button>
+  </ng-template>
+</p-dialog>
+
+<!-- User Details Drawer -->
+<p-sidebar [(visible)]="showUserDrawer"
+           position="right"
+           [style]="{width: '600px'}"
+           [showCloseIcon]="true"
+           (onHide)="selectedUserForDrawer = null;">
+
+  <ng-template pTemplate="header">
+    <div class="drawer-header">
+      <div class="user-info">
+        <div class="user-avatar">
+          <i class="pi pi-user"></i>
+        </div>
+        <div>
+          <h3>{{ selectedUserForDrawer?.name }}</h3>
+          <app-user-status-badge *ngIf="selectedUserForDrawer"
+                                 [isActive]="selectedUserForDrawer.isActive"
+                                 [isLocked]="selectedUserForDrawer.isLocked">
+          </app-user-status-badge>
+        </div>
+      </div>
+      <div class="drawer-actions">
+        <button pButton
+                icon="pi pi-pencil"
+                class="p-button-text"
+                pTooltip="Edit User"
+                (click)="selectedUserForDrawer && editUser(selectedUserForDrawer)">
+        </button>
+        <button pButton
+                icon="pi pi-key"
+                class="p-button-text"
+                pTooltip="Reset Password"
+                (click)="selectedUserForDrawer && resetPassword(selectedUserForDrawer)">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="drawer-content" *ngIf="selectedUserForDrawer">
+    <p-tabView>
+      <p-tabPanel header="Profile" leftIcon="pi pi-user">
+        <div class="tab-content">
+          <div class="info-group">
+            <div class="info-item"><label>Username</label><span>{{ selectedUserForDrawer.username }}</span></div>
+            <div class="info-item"><label>Email</label><span>{{ selectedUserForDrawer.email }}</span></div>
+            <div class="info-item"><label>Phone</label><span>{{ selectedUserForDrawer.phoneNumber || 'Not provided' }}</span></div>
+            <div class="info-item"><label>Department</label><span>{{ selectedUserForDrawer.department || '-' }}</span></div>
+            <div class="info-item"><label>Created On</label><span>{{ selectedUserForDrawer.createdOn | date:'medium' }}</span></div>
+          </div>
+        </div>
+      </p-tabPanel>
+
+      <p-tabPanel header="Roles" leftIcon="pi pi-users">
+        <div class="tab-content">
+          <div class="roles-section">
+            <div class="section-header">
+              <h4>Assigned Roles</h4>
+              <button pButton
+                      label="Edit Roles"
+                      icon="pi pi-pencil"
+                      class="p-button-sm"
+                      (click)="assignRoles(selectedUserForDrawer!)">
+              </button>
+            </div>
+            <div class="roles-list">
+              <p-chip *ngFor="let role of selectedUserForDrawer.roles"
+                      [label]="role"
+                      styleClass="role-chip-large">
+              </p-chip>
+            </div>
+            <p *ngIf="!selectedUserForDrawer.roles?.length" class="no-data">No roles assigned</p>
+          </div>
+        </div>
+      </p-tabPanel>
+
+      <p-tabPanel header="Security" leftIcon="pi pi-shield">
+        <div class="tab-content">
+          <div class="security-section">
+            <h4>Password Management</h4>
+            <button pButton
+                    label="Reset Password"
+                    icon="pi pi-key"
+                    class="p-button-outlined"
+                    (click)="resetPassword(selectedUserForDrawer!)">
+            </button>
+          </div>
+
+          <div class="security-section">
+            <h4>Account Status</h4>
+            <div class="status-actions">
+              <button pButton
+                      *ngIf="selectedUserForDrawer.isLocked"
+                      label="Unlock Account"
+                      icon="pi pi-unlock"
+                      class="p-button-success"
+                      (click)="unlockUser(selectedUserForDrawer!)">
+              </button>
+              <button pButton
+                      *ngIf="!selectedUserForDrawer.isLocked"
+                      label="Lock Account"
+                      icon="pi pi-lock"
+                      class="p-button-danger"
+                      (click)="lockUser(selectedUserForDrawer!)">
+              </button>
+            </div>
+          </div>
+
+          <div class="security-section" *ngIf="selectedUserForDrawer.lastLogin">
+            <h4>Login Information</h4>
+            <div class="info-item">
+              <label>Last Login</label>
+              <span>{{ selectedUserForDrawer.lastLogin | date:'medium' }}</span>
+            </div>
+          </div>
+        </div>
+      </p-tabPanel>
+
+      <p-tabPanel header="Activity" leftIcon="pi pi-history">
+        <div class="tab-content">
+          <p class="no-data">Activity log will be available when connected to backend API</p>
+        </div>
+      </p-tabPanel>
+    </p-tabView>
+  </div>
+</p-sidebar>

@@ -1,0 +1,224 @@
+<div class="user-form-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <button pButton 
+              icon="pi pi-arrow-left" 
+              class="p-button-text p-button-secondary"
+              (click)="goBack()">
+      </button>
+      <div>
+        <h1>{{ isEditMode ? 'Edit User' : 'Create New User' }}</h1>
+        <p class="subtitle">{{ isEditMode ? 'Update user information and roles' : 'Add a new user to the system' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <i class="pi pi-spin pi-spinner" style="font-size: 3rem; color: #667eea;"></i>
+    <p>Loading user details...</p>
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading">
+    <div class="form-grid">
+      <!-- Personal Information Card -->
+      <div class="form-card">
+        <div class="card-header">
+          <i class="pi pi-user"></i>
+          <h3>Personal Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="firstName">First Name <span class="required">*</span></label>
+              <input id="firstName"
+                     type="text"
+                     pInputText
+                     formControlName="firstName"
+                     [class.p-invalid]="isFieldInvalid('firstName')"
+                     placeholder="Enter first name">
+              <small class="p-error" *ngIf="isFieldInvalid('firstName')">
+                {{ getFieldError('firstName') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="lastName">Last Name <span class="required">*</span></label>
+              <input id="lastName"
+                     type="text"
+                     pInputText
+                     formControlName="lastName"
+                     [class.p-invalid]="isFieldInvalid('lastName')"
+                     placeholder="Enter last name">
+              <small class="p-error" *ngIf="isFieldInvalid('lastName')">
+                {{ getFieldError('lastName') }}
+              </small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="email">Email <span class="required">*</span></label>
+              <input id="email"
+                     type="email"
+                     pInputText
+                     formControlName="email"
+                     [class.p-invalid]="isFieldInvalid('email')"
+                     placeholder="user@example.com">
+              <small class="p-error" *ngIf="isFieldInvalid('email')">
+                {{ getFieldError('email') }}
+              </small>
+            </div>
+
+            <div class="form-field">
+              <label for="phoneNumber">Phone Number</label>
+              <input id="phoneNumber"
+                     type="tel"
+                     pInputText
+                     formControlName="phoneNumber"
+                     placeholder="+1 234 567 8900">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Information Card -->
+      <div class="form-card">
+        <div class="card-header">
+          <i class="pi pi-id-card"></i>
+          <h3>Account Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-field">
+            <label for="userName">Username <span class="required">*</span></label>
+            <input id="userName"
+                   type="text"
+                   pInputText
+                   formControlName="userName"
+                   [class.p-invalid]="isFieldInvalid('userName')"
+                   [readonly]="isEditMode"
+                   placeholder="username">
+            <small class="hint" *ngIf="!isEditMode">Username cannot be changed after creation</small>
+            <small class="p-error" *ngIf="isFieldInvalid('userName')">
+              {{ getFieldError('userName') }}
+            </small>
+          </div>
+
+          <div class="form-field">
+            <label for="department">Department <span class="required">*</span></label>
+            <p-dropdown id="department"
+                        formControlName="department"
+                        [options]="departmentOptions"
+                        [class.p-invalid]="isFieldInvalid('department')"
+                        placeholder="Select department"
+                        [showClear]="true">
+            </p-dropdown>
+            <small class="p-error" *ngIf="isFieldInvalid('department')">
+              {{ getFieldError('department') }}
+            </small>
+          </div>
+
+          <div class="form-field">
+            <label>Status</label>
+            <div class="status-toggle">
+              <p-inputSwitch formControlName="isActive"></p-inputSwitch>
+              <span class="status-label">{{ form.get('isActive')?.value ? 'Active' : 'Inactive' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Password Card (Create Mode Only) -->
+      <div class="form-card" *ngIf="!isEditMode">
+        <div class="card-header">
+          <i class="pi pi-lock"></i>
+          <h3>Password</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-field">
+            <label for="password">Password <span class="required">*</span></label>
+            <input id="password"
+                   type="password"
+                   pInputText
+                   formControlName="password"
+                   [class.p-invalid]="isFieldInvalid('password')"
+                   placeholder="Enter password">
+            <small class="hint">Minimum 6 characters required</small>
+            <small class="p-error" *ngIf="isFieldInvalid('password')">
+              {{ getFieldError('password') }}
+            </small>
+          </div>
+
+          <div class="form-field">
+            <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+            <input id="confirmPassword"
+                   type="password"
+                   pInputText
+                   formControlName="confirmPassword"
+                   [class.p-invalid]="isFieldInvalid('confirmPassword')"
+                   placeholder="Confirm password">
+            <small class="p-error" *ngIf="isFieldInvalid('confirmPassword')">
+              {{ getFieldError('confirmPassword') }}
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roles Card -->
+      <div class="form-card full-width">
+        <div class="card-header">
+          <i class="pi pi-users"></i>
+          <h3>Roles & Permissions</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-field">
+            <label for="roles">Assign Roles <span class="required">*</span></label>
+            <p-multiSelect id="roles"
+                           formControlName="roles"
+                           [options]="roleOptions"
+                           [class.p-invalid]="isFieldInvalid('roles')"
+                           placeholder="Select one or more roles"
+                           display="chip"
+                           [showToggleAll]="false">
+            </p-multiSelect>
+            <small class="hint">Users can have multiple roles. Select all that apply.</small>
+            <small class="p-error" *ngIf="isFieldInvalid('roles')">
+              {{ getFieldError('roles') }}
+            </small>
+          </div>
+
+          <div class="selected-roles" *ngIf="form.get('roles')?.value?.length > 0">
+            <strong>Selected Roles:</strong>
+            <div class="roles-preview">
+              <p-chip *ngFor="let role of form.get('roles')?.value" 
+                      [label]="role">
+              </p-chip>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button pButton 
+              type="button"
+              label="Cancel" 
+              icon="pi pi-times" 
+              class="p-button-outlined p-button-secondary"
+              (click)="onCancel()"
+              [disabled]="submitting">
+      </button>
+      <button pButton 
+              type="submit"
+              [label]="isEditMode ? 'Update User' : 'Create User'" 
+              icon="pi pi-check" 
+              class="p-button-primary"
+              [loading]="submitting"
+              [disabled]="submitting">
+      </button>
+    </div>
+  </form>
+</div>

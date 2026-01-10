@@ -1,0 +1,175 @@
+@import 'styles/variables';
+@import 'styles/mixins';
+
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  width: $sidebar-width;
+  background: $color-white;
+  border-right: 1px solid $border-color;
+  display: flex;
+  flex-direction: column;
+  transition: width $transition-base;
+  z-index: $z-fixed;
+
+  &.collapsed {
+    width: $sidebar-collapsed-width;
+  }
+
+  @include respond-to('xs') {
+    transform: translateX(-100%);
+    
+    &:not(.collapsed) {
+      transform: translateX(0);
+    }
+  }
+}
+
+.sidebar-header {
+  @include flex-between;
+  padding: $spacing-4 $spacing-4;
+  border-bottom: 1px solid $border-color;
+  height: $topbar-height;
+
+  .logo {
+    @include flex-start;
+    gap: $spacing-3;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $color-primary;
+
+    i {
+      font-size: 24px;
+    }
+
+    .logo-text {
+      transition: opacity $transition-fast;
+    }
+  }
+
+  .toggle-btn {
+    ::ng-deep .p-button {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+    }
+  }
+
+  .collapsed & {
+    justify-content: center;
+
+    .toggle-btn {
+      display: none;
+    }
+  }
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: $spacing-4 0;
+  @include custom-scrollbar;
+}
+
+.menu-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.menu-item {
+  margin: $spacing-1 $spacing-2;
+
+  &.active {
+    .menu-link {
+      background: $bg-selected;
+      color: $color-primary;
+      font-weight: $font-weight-semibold;
+    }
+  }
+}
+
+.menu-link {
+  @include flex-start;
+  gap: $spacing-3;
+  padding: $spacing-3 $spacing-4;
+  border-radius: $border-radius-base;
+  color: $text-secondary;
+  text-decoration: none;
+  transition: all $transition-fast;
+  cursor: pointer;
+
+  i {
+    font-size: 20px;
+    min-width: 20px;
+  }
+
+  .menu-label {
+    font-size: $font-size-sm;
+    transition: opacity $transition-fast;
+  }
+
+  &:hover {
+    background: $bg-hover;
+    color: $text-primary;
+  }
+
+  .collapsed & {
+    justify-content: center;
+    padding: $spacing-3;
+
+    .menu-label {
+      display: none;
+    }
+  }
+}
+
+.sidebar-footer {
+  padding: $spacing-4;
+  border-top: 1px solid $border-color;
+
+  .user-info {
+    @include flex-start;
+    gap: $spacing-3;
+  }
+
+  .user-avatar {
+    @include flex-center;
+    width: 40px;
+    height: 40px;
+    border-radius: $border-radius-full;
+    background: $color-primary-light;
+    color: $color-primary;
+    flex-shrink: 0;
+
+    i {
+      font-size: 18px;
+    }
+  }
+
+  .user-details {
+    flex: 1;
+    min-width: 0;
+
+    .user-name {
+      font-size: $font-size-sm;
+      font-weight: $font-weight-medium;
+      color: $text-primary;
+      @include truncate;
+    }
+
+    .user-role {
+      font-size: $font-size-xs;
+      color: $text-secondary;
+      @include truncate;
+    }
+  }
+
+  .collapsed & {
+    .user-details {
+      display: none;
+    }
+  }
+}
